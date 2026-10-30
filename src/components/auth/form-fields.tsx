@@ -88,3 +88,56 @@ export function FormMessage({ ok, message }: { ok?: boolean; message?: string })
     </div>
   );
 }
+
+export function TextareaField({
+  label,
+  name,
+  errors,
+  hint,
+  ...props
+}: React.ComponentProps<"textarea"> & { label: string; name: string; errors?: string[]; hint?: string }) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <textarea
+        id={id}
+        name={name}
+        rows={3}
+        aria-invalid={errors?.length ? true : undefined}
+        className="min-h-24 rounded-xl border border-input bg-transparent px-3 py-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm"
+        {...props}
+      />
+      {errors?.length ? (
+        <p className="text-xs text-destructive">{errors[0]}</p>
+      ) : hint ? (
+        <p className="text-xs text-muted-foreground">{hint}</p>
+      ) : null}
+    </div>
+  );
+}
+
+export function SelectField({
+  label,
+  name,
+  errors,
+  children,
+  ...props
+}: React.ComponentProps<"select"> & { label: string; name: string; errors?: string[] }) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <select
+        id={id}
+        name={name}
+        aria-invalid={errors?.length ? true : undefined}
+        className="h-12 rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:h-11 md:text-sm"
+        {...props}
+      >
+        {children}
+      </select>
+      {errors?.length ? <p className="text-xs text-destructive">{errors[0]}</p> : null}
+    </div>
+  );
+}

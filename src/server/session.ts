@@ -6,6 +6,8 @@ import type { Role } from "@/config/navigation";
 
 export type Session = {
   userId: string;
+  /** Id da sessão de login (claim session_id): amarra o desbloqueio do cofre a ela. */
+  sessionId: string;
   email: string;
   fullName: string;
   role: Role;
@@ -22,7 +24,8 @@ export const getSession = cache(async (): Promise<Session | null> => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
-  if (!userId) return null;
+  const sessionId = data?.claims?.session_id as string | undefined;
+  if (!userId || !sessionId) return null;
 
   const { data: member } = await supabase
     .from("organization_members")
@@ -41,7 +44,8 @@ export const getSession = cache(async (): Promise<Session | null> => {
 
   return {
     userId,
-    email: profile.email,
+    sessionId,
+    email: profile.email ?? "",
     fullName: profile.full_name,
     role: member.role,
     organizationId: member.organization_id,

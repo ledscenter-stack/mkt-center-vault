@@ -5,13 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { appUrl } from "@/lib/env";
 import { hashToken } from "@/lib/tokens";
-import {
-  hashSecret,
-  internalAuthPassword,
-  isLocked,
-  nextLockState,
-  verifySecret,
-} from "@/lib/pin-crypto";
+import { hashSecret, internalAuthPassword, isLocked, verifySecret } from "@/lib/pin-crypto";
+import { checkPin, loadPinAccount, lockMessage, registerPinFailure } from "@/server/pin-auth";
 import {
   acceptInvitationSchema,
   activationSchema,
@@ -22,68 +17,6 @@ import {
   type FormState,
 } from "@/lib/validation/auth";
 import { audit } from "@/server/audit";
-
-type PinRow = {
-  user_id: string;
-  pin_hash: string | null;
-  activation_hash: string | null;
-  activation_expires_at: string | null;
-  failed_attempts: number;
-  lock_count: number;
-  locked_until: string | null;
-};
-
-const lockMessage = (until: Date) => {
-  const minutes = Math.max(1, Math.ceil((until.getTime() - Date.now()) / 60_000));
-  return `Muitas tentativas erradas. Tente novamente em ${minutes} minuto(s) ou peça a um administrador um novo código de ativação.`;
-};
-
-/** Usuário ativo pelo nome de usuário (perfil + filiação + registro de PIN). */
-async function findAccount(username: string) {
-  const admin = createAdminClient();
-  const { data: profile } = await admin
-    .from("profiles")
-    .select("id, full_name, email, status")
-    .eq("username", username)
-    .maybeSingle();
-  if (!profile || profile.status !== "active") return null;
-
-  const [{ data: member }, { data: pin }] = await Promise.all([
-    admin
-      .from("organization_members")
-      .select("organization_id")
-      .eq("user_id", profile.id)
-      .eq("status", "active")
-      .maybeSingle(),
-    admin.from("auth_pins").select("*").eq("user_id", profile.id).maybeSingle<PinRow>(),
-  ]);
-  if (!member || !pin) return null;
-  return { admin, profile, organizationId: member.organization_id as string, pin };
-}
-
-/** Registra erro e aplica o bloqueio progressivo. */
-async function registerFailure(account: NonNullable<Awaited<ReturnType<typeof findAccount>>>, reason: string) {
-  const next = nextLockState({
-    failedAttempts: account.pin.failed_attempts,
-    lockCount: account.pin.lock_count,
-    lockedUntil: account.pin.locked_until ? new Date(account.pin.locked_until) : null,
-  });
-  await account.admin
-    .from("auth_pins")
-    .update({
-      failed_attempts: next.failedAttempts,
-      lock_count: next.lockCount,
-      locked_until: next.lockedUntil?.toISOString() ?? null,
-    })
-    .eq("user_id", account.profile.id);
-  await audit({
-    action: "auth.login_failed",
-    actorId: account.profile.id,
-    organizationId: account.organizationId,
-    metadata: { reason, locked: Boolean(next.lockedUntil) },
-  });
-  return next.lockedUntil;
-}
 
 /** Abre a sessão do Supabase com a senha interna (o PIN nunca vai ao Supabase). */
 async function openSession(userId: string) {
@@ -105,21 +38,12 @@ export async function loginWithPin(_: FormState, formData: FormData): Promise<Fo
   const parsed = loginPinSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fieldErrors(parsed.error);
 
-  const account = await findAccount(parsed.data.username);
-  if (!account || !account.pin.pin_hash) return { ok: false, message: GENERIC };
+  const account = await loadPinAccount({ username: parsed.data.username });
+  if (!account) return { ok: false, message: GENERIC };
 
-  const lockedUntil = account.pin.locked_until ? new Date(account.pin.locked_until) : null;
-  if (isLocked(lockedUntil)) return { ok: false, message: lockMessage(lockedUntil!) };
+  const result = await checkPin(account, parsed.data.pin, "wrong_pin", GENERIC);
+  if (!result.ok) return result;
 
-  if (!verifySecret(parsed.data.pin, account.pin.pin_hash, "pin")) {
-    const until = await registerFailure(account, "wrong_pin");
-    return { ok: false, message: until ? lockMessage(until) : GENERIC };
-  }
-
-  await account.admin
-    .from("auth_pins")
-    .update({ failed_attempts: 0, lock_count: 0, locked_until: null })
-    .eq("user_id", account.profile.id);
   await openSession(account.profile.id);
   await audit({ action: "auth.login", actorId: account.profile.id, organizationId: account.organizationId });
   redirect("/dashboard");
@@ -131,7 +55,7 @@ export async function activateAccount(_: FormState, formData: FormData): Promise
   if (!parsed.success) return fieldErrors(parsed.error);
   const { username, code, pin, email } = parsed.data;
 
-  const account = await findAccount(username);
+  const account = await loadPinAccount({ username });
   if (!account || !account.pin.activation_hash) {
     return { ok: false, message: "Código de ativação inválido ou já usado." };
   }
@@ -141,7 +65,7 @@ export async function activateAccount(_: FormState, formData: FormData): Promise
   const expired =
     !account.pin.activation_expires_at || new Date(account.pin.activation_expires_at) < new Date();
   if (expired || !verifySecret(code, account.pin.activation_hash, "activation")) {
-    const until = await registerFailure(account, "wrong_activation");
+    const until = await registerPinFailure(account, "wrong_activation");
     return {
       ok: false,
       message: until ? lockMessage(until) : expired ? "Código de ativação expirado. Peça um novo." : "Código de ativação inválido.",
@@ -153,7 +77,7 @@ export async function activateAccount(_: FormState, formData: FormData): Promise
     if (!result.ok) return result;
   }
 
-  await account.admin
+  await createAdminClient()
     .from("auth_pins")
     .update({
       pin_hash: hashSecret(pin, "pin"),
@@ -179,7 +103,7 @@ export async function requestPinReset(_: FormState, formData: FormData): Promise
   const parsed = forgotPinSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fieldErrors(parsed.error);
 
-  const account = await findAccount(parsed.data.username);
+  const account = await loadPinAccount({ username: parsed.data.username });
   if (account?.profile.email && account.profile.email === parsed.data.email) {
     const supabase = await createClient();
     await supabase.auth.resetPasswordForEmail(parsed.data.email, {

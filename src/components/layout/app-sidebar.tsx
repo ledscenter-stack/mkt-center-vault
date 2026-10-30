@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Lock } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import type { Role } from "@/config/navigation";
+import { VaultStatus } from "@/components/vault/vault-status";
 
 export function SidebarContent({
   role,
@@ -22,13 +22,7 @@ export function SidebarContent({
         <SidebarNav role={role} onNavigate={onNavigate} />
       </div>
       <div className="border-t border-sidebar-border p-4">
-        <div className="flex items-center gap-3 rounded-lg bg-sidebar-accent px-3 py-2.5">
-          <Lock className="size-4 text-sidebar-muted" />
-          <div className="min-w-0 text-xs">
-            <div className="font-medium">Cofre bloqueado</div>
-            <div className="truncate text-sidebar-muted">Desbloqueio na Fase 3</div>
-          </div>
-        </div>
+        <VaultStatus />
       </div>
     </div>
   );

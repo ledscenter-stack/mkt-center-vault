@@ -24,9 +24,37 @@ O login não usa e-mail e senha. Cada pessoa toca no próprio nome e digita um *
   usuário (link enviado pelo Supabase). Sem e-mail, um mestre gera novo código de ativação.
   No plano grátis o e-mail padrão do Supabase só entrega para membros da equipe da
   organização no Supabase; para outros endereços é preciso um SMTP próprio.
-- **Impacto no cofre (Fase 3):** um PIN de 6 dígitos é fraco demais para derivar sozinho a
-  chave do cofre. A chave do cofre será protegida por PIN **+** segredo do servidor, o que
-  protege contra vazamento só do banco, mas não é "conhecimento zero" em relação ao servidor.
+- **Impacto no cofre (Fase 3):** um PIN de 6 dígitos é fraco demais para derivar a chave do
+  cofre no navegador (1 milhão de combinações). Por isso o modelo de "conhecimento zero"
+  descrito nas seções 2–6 abaixo **foi substituído** pelo modelo da seção 0.1. As tabelas
+  `user_keys`, `recovery_keys` e `credential_key_envelopes` ficam sem uso por enquanto.
+
+## 0.1 Cofre implementado (Fase 3)
+
+- **Cifra no servidor:** senha, código de recuperação e observações de cada credencial são
+  cifrados com **AES-256-GCM** (OpenSSL via `node:crypto`), nonce aleatório de 96 bits,
+  antes de gravar no banco (`src/lib/vault-crypto.ts`).
+- **Chave fora do banco:** `VAULT_KEYS` existe só nas variáveis secretas da Vercel e no
+  `.env.local`. Quem copiar o banco (backup vazado, acesso indevido ao Supabase) **não lê
+  nenhuma senha**.
+- **Formato versionado** `v1.<id da chave>.<nonce>.<cifra>` e **AAD** com organização +
+  credencial + campo: cifra copiada para outro registro ou adulterada é recusada.
+- **Rotação:** acrescentar `,2:<nova chave>` em `VAULT_KEYS`; a maior cifra, as antigas
+  continuam decifrando até a recifragem.
+- **Desbloqueio:** revelar/copiar exige o PIN de novo. O desbloqueio é um cookie `httpOnly`
+  assinado, preso ao usuário **e** à sessão de login, e expira após o tempo de
+  inatividade configurado (padrão 10 min). O mesmo contador de tentativas do login vale aqui.
+- **Autorização em camadas:** RLS (o visualizador só lê credenciais dos clientes/projetos
+  liberados) + checagem no servidor + `log_vault_event` (recusa se não houver acesso).
+- **Auditoria:** desbloqueio, bloqueio, revelação, cópia de senha e de usuário.
+- **Limite honesto:** o servidor do app consegue decifrar (é ele quem guarda a chave).
+  Quem controlar a conta da Vercel tem acesso às senhas. Proteja essa conta com 2FA.
+
+### ⚠️ Cópia de segurança da chave do cofre
+
+Sem `VAULT_KEYS` **todas as senhas cadastradas ficam irrecuperáveis**. Guarde uma cópia
+offline do valor (impresso em envelope lacrado ou num gerenciador de senhas pessoal) e
+nunca o coloque no GitHub ou em conversas.
 
 ## 1. Três segredos diferentes
 

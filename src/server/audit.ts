@@ -15,7 +15,13 @@ export type AuditAction =
   | "invitation.revoked"
   | "invitation.accepted"
   | "member.status_changed"
-  | "member.role_changed";
+  | "member.role_changed"
+  | "client.created"
+  | "client.updated"
+  | "client.deleted"
+  | "credential.created"
+  | "credential.updated"
+  | "credential.deleted";
 
 /**
  * Grava um evento na auditoria (tabela somente-inserção).
