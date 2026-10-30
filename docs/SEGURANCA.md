@@ -1,0 +1,123 @@
+# MKT CENTER VAULT — Plano de segurança e criptografia
+
+Este documento define o modelo antes da implementação (Fase 3). Nenhum algoritmo é
+inventado: só primitivas padronizadas, disponíveis na Web Crypto API, mais Argon2id
+(RFC 9106) via `hash-wasm`.
+
+## 1. Três segredos diferentes
+
+| Segredo | Para que serve | Onde vive | Quem conhece |
+|---|---|---|---|
+| **Senha de login** | autenticar no Supabase Auth | hash bcrypt no Supabase | só o usuário |
+| **Senha do cofre** | derivar a chave que abre a chave privada do usuário | **em lugar nenhum** | só o usuário |
+| **Chaves criptográficas** | cifrar credenciais | cifradas no banco; abertas só na memória do navegador | — |
+
+Trocar ou recuperar a senha de login **não** dá acesso ao cofre. Um administrador
+pode redefinir o login de alguém, mas não consegue ler nem redefinir o cofre dessa pessoa.
+
+## 2. Hierarquia de chaves (criptografia de envelope)
+
+```
+senha do cofre ──Argon2id(salt individual)──► KEK (AES-256)
+                                               │ AES-GCM wrap
+                                               ▼
+                         chave privada ECDH P-256 do usuário  ◄── também embrulhada pela
+                                               │                    CHAVE DE RECUPERAÇÃO
+                         ECDH + HKDF-SHA-256   │
+                                               ▼
+                 envelope por usuário ──► DEK da credencial (AES-256, aleatória)
+                                               │ AES-256-GCM, nonce de 96 bits aleatório
+                                               ▼
+                                    senha / token / código de recuperação
+```
+
+- **DEK** (data encryption key): uma chave aleatória por credencial, gerada com
+  `crypto.getRandomValues`/`generateKey`. Nunca é reaproveitada entre credenciais.
+- **Envelope**: para cada usuário autorizado, a DEK é embrulhada com a chave pública
+  dele (ECDH efêmero + HKDF-SHA-256 → chave AES-GCM). Fica em `credential_key_envelopes`.
+- **Dar acesso** a um viewer = o navegador de um mestre abre a DEK e cria um envelope
+  novo para a chave pública do viewer. **Revogar** = apagar o envelope e, para
+  garantia total, **rotacionar** a DEK (recifrar o segredo e recriar os envelopes
+  restantes), porque o viewer pode ter guardado o valor antes.
+- Por isso a permissão por cliente/projeto é **criptográfica**, não só de RLS: quem
+  não tem envelope não consegue decifrar mesmo que leia o texto cifrado.
+
+## 3. Formato versionado e proteção contra adulteração
+
+Cada campo cifrado é guardado como:
+
+```
+v1 . key_version . nonce(12 bytes, base64url) . ciphertext+tag(base64url)
+```
+
+AES-GCM recebe **AAD** (dados associados autenticados) com:
+`"mcv:v1" | organization_id | credential_id | nome_do_campo | key_version`.
+
+Efeito: copiar o texto cifrado de uma credencial para outra, trocar campos entre si
+ou misturar versões de chave faz a decifração **falhar** (a tag não confere).
+
+Limitação declarada: um servidor comprometido poderia devolver uma versão **antiga
+e válida** do mesmo campo (rollback). Mitigação: `key_version`/`updated_at` também
+autenticados e exibidos; alteração de credenciais gera auditoria. Não prometemos mais
+que isso.
+
+## 4. Argon2id
+
+- Parâmetros iniciais: memória 64 MiB, 3 iterações, paralelismo 1, saída 32 bytes,
+  salt aleatório de 16 bytes **por usuário**. Valores guardados junto da chave
+  cifrada para permitir endurecer depois sem quebrar contas antigas.
+- Será medido em celular de entrada na Fase 3; se ficar lento demais, ajusta-se a
+  memória dentro das recomendações da RFC 9106 / OWASP — nunca abaixo de 19 MiB.
+
+## 5. Recuperação
+
+Na criação do cofre o usuário recebe uma **chave de recuperação** (256 bits aleatórios,
+mostrados uma única vez, em grupos legíveis). Ela embrulha uma segunda cópia da chave
+privada (`recovery_keys`).
+
+- Esqueceu a senha do cofre, mas tem a chave de recuperação → abre a chave privada e
+  define nova senha do cofre.
+- Perdeu **as duas** → **não há recuperação matemática** daquele cofre pessoal.
+  Um mestre pode emitir novos envelopes para essa pessoa (re-compartilhar) depois que
+  ela criar um cofre novo — ou seja, o acesso é restaurado por outro mestre, não
+  pela empresa nem pelo servidor.
+- Consequência importante: se os **três mestres** perderem senha e chave de
+  recuperação ao mesmo tempo, os dados cifrados ficam irrecuperáveis. Recomendação:
+  imprimir as chaves de recuperação e guardá-las em cofre físico separado.
+
+## 6. Cofre em uso
+
+- Chaves só na memória (objetos `CryptoKey` não extraíveis quando possível).
+  **Nada** de chave ou senha em `localStorage`, `sessionStorage`, IndexedDB ou cookies.
+- **Bloqueio automático** após inatividade configurável (padrão 10 min), ao ocultar a
+  aba por longo período e ao sair; o bloqueio descarta as chaves da memória.
+- Senha revelada some depois de tempo configurável (padrão 20 s).
+- Cópia para a área de transferência: o app tenta limpar após 30 s **se o conteúdo
+  ainda for o copiado**. Isso não é garantia — gerenciadores de clipboard do sistema
+  podem guardar cópias.
+- Revelar e copiar geram registro em `audit_logs` (só o evento, nunca o valor).
+
+## 7. Aplicação web
+
+- **CSP** com nonce por requisição e `strict-dynamic` (`src/proxy.ts`); `frame-ancestors 'none'`.
+- Cabeçalhos: HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`,
+  `Permissions-Policy` restritiva, `noindex`.
+- **service_role** do Supabase: só em variável de servidor sem prefixo `NEXT_PUBLIC_`,
+  importada apenas por módulos `server-only`, usada só para enviar convites.
+- Server Actions: validação Zod, checagem de origem do Next (CSRF), rate limiting por
+  usuário/IP nas rotas de login, desbloqueio, convite e revelação.
+- Logs e relatórios de erro com filtro de campos sensíveis; sem analytics de terceiros.
+- Dependências com versão exata e `package-lock.json` versionado.
+
+## 8. Ameaças fora do alcance
+
+Nenhum app web consegue proteger contra: computador do usuário com malware/keylogger,
+extensões maliciosas no navegador do usuário, ou alguém que já viu a senha na tela.
+Essas situações são tratadas por processo (2FA, dispositivos confiáveis, rotação de
+senhas dos clientes), não por código.
+
+## 9. Pontos que precisam da sua decisão
+
+1. Cifrar também **usuário/e-mail** das credenciais? Mais sigilo, mas sem busca por esses campos.
+2. Tornar **2FA (TOTP)** do Supabase obrigatório para os mestres? (Recomendado.)
+3. Tempo padrão de bloqueio automático e de exibição da senha.
