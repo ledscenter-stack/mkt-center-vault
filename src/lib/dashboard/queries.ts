@@ -1,5 +1,7 @@
 import "server-only";
 import type { DashboardData } from "@/lib/dashboard/types";
+import { isSupabaseConfigured } from "@/lib/env";
+import { createClient } from "@/lib/supabase/server";
 
 const EMPTY: DashboardData = {
   connected: false,
@@ -33,12 +35,41 @@ const EMPTY: DashboardData = {
 };
 
 /**
- * Resumo do dashboard.
- *
- * Fase 1: sem banco conectado, devolve um estado vazio real (nenhum número fictício).
- * Fase 7: passa a agregar via Supabase com a sessão do usuário, sob RLS,
- * retornando apenas metadados — nunca conteúdo de credenciais.
+ * Resumo do dashboard, sempre com a sessão do usuário (RLS): cada pessoa só
+ * conta o que tem permissão de ver. Nunca lê conteúdo cifrado.
+ * Sem banco configurado, devolve um estado vazio real (nenhum número fictício).
+ * Gráficos, alertas e totais financeiros chegam com as Fases 6 e 7.
  */
 export async function getDashboardData(): Promise<DashboardData> {
-  return EMPTY;
+  if (!isSupabaseConfigured()) return EMPTY;
+  const supabase = await createClient();
+
+  const count = async (table: string, filter?: (q: CountQuery) => CountQuery) => {
+    let query = supabase.from(table).select("id", { count: "exact", head: true }) as CountQuery;
+    if (filter) query = filter(query);
+    const { count: n } = await query;
+    return n ?? 0;
+  };
+
+  const [clients, projects, credentials, sites, socialAccounts, hostingAccounts, domains, githubAccounts] =
+    await Promise.all([
+      count("clients"),
+      count("projects"),
+      count("credentials"),
+      count("projects", (q) => q.not("site_url", "is", null)),
+      count("social_accounts"),
+      count("hosting_accounts"),
+      count("domains"),
+      count("github_accounts"),
+    ]);
+
+  return {
+    ...EMPTY,
+    connected: true,
+    counts: { clients, projects, credentials, sites, socialAccounts, hostingAccounts, domains, githubAccounts },
+  };
 }
+
+type CountQuery = {
+  not: (column: string, op: string, value: null) => CountQuery;
+} & PromiseLike<{ count: number | null }>;

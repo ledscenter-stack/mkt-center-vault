@@ -1,14 +1,12 @@
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
+import { updateSession } from "@/lib/supabase/proxy";
 
 /**
- * Content-Security-Policy com nonce por requisição.
- * Scripts só executam se vierem da própria origem com o nonce desta resposta
- * ('strict-dynamic'), o que bloqueia scripts injetados por XSS.
- *
- * Fase 2: este proxy também fará a renovação da sessão do Supabase e o
- * redirecionamento otimista para /login (a autorização real fica no servidor e em RLS).
+ * 1. Content-Security-Policy com nonce por requisição: scripts só executam se vierem
+ *    da própria origem com o nonce desta resposta ('strict-dynamic').
+ * 2. Renovação da sessão do Supabase + redirecionamento otimista para /login.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV === "development";
 
@@ -18,7 +16,7 @@ export function proxy(request: NextRequest) {
 
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
     // Atributos style="" são usados por Radix e Recharts; scripts continuam travados.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
@@ -36,7 +34,7 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  const response = await updateSession(request, requestHeaders);
   response.headers.set("Content-Security-Policy", csp);
   return response;
 }
