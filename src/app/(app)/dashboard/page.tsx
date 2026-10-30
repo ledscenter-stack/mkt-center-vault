@@ -21,6 +21,7 @@ import { RankingChart, TrendChart } from "@/components/dashboard/charts";
 import { AlertsPanel } from "@/components/dashboard/alerts-panel";
 import { UpcomingList } from "@/components/dashboard/upcoming-list";
 import { getDashboardData } from "@/lib/dashboard/queries";
+import { PasswordPolicyNotice } from "@/components/vault/password-policy-notice";
 import { formatCurrency, formatInteger } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -63,6 +64,8 @@ export default async function DashboardPage() {
           </div>
         </div>
       )}
+
+      <PasswordPolicyNotice />
 
       <QuickActions />
 

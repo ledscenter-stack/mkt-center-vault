@@ -6,6 +6,7 @@ import { Clock, KeyRound, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/dashboard/panel";
 import { CredentialCard } from "@/components/vault/credential-card";
+import { PasswordPolicyNotice } from "@/components/vault/password-policy-notice";
 import { createClient } from "@/lib/supabase/server";
 import { getClient, listCredentials, type CredentialRow } from "@/server/queries";
 import { requireSession } from "@/server/session";
@@ -167,6 +168,7 @@ function CredentialSection({
           </Button>
         )}
       </div>
+      <PasswordPolicyNotice compact />
       {items.length === 0 ? (
         <EmptyState icon={KeyRound} title="Nenhuma credencial aqui" />
       ) : (

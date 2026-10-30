@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/dashboard/panel";
 import { PageHeader } from "@/components/shared/page-header";
 import { ModulePending } from "@/components/layout/module-pending";
 import { CredentialCard } from "@/components/vault/credential-card";
+import { PasswordPolicyNotice } from "@/components/vault/password-policy-notice";
 import { GROUP_LABEL, GROUP_ORDER } from "@/lib/categories";
 import { isSupabaseConfigured } from "@/lib/env";
 import { listClients, listCredentials } from "@/server/queries";
@@ -48,6 +49,8 @@ export default async function CredentialsPage({ searchParams }: PageProps<"/cred
           )
         }
       />
+
+      <PasswordPolicyNotice />
 
       <form className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_200px_200px_auto]">
         <div className="relative">

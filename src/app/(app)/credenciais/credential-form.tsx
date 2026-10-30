@@ -7,6 +7,7 @@ import { saveCredential } from "@/server/record-actions";
 import { Field, FormMessage, SelectField, SubmitButton, TextareaField } from "@/components/auth/form-fields";
 import { Button } from "@/components/ui/button";
 import { GROUP_LABEL, GROUP_ORDER, type CategoryGroup } from "@/lib/categories";
+import { PasswordPolicyNotice } from "@/components/vault/password-policy-notice";
 
 type Option = { id: string; name: string };
 type CategoryOption = Option & { group: CategoryGroup };
@@ -48,6 +49,7 @@ export function CredentialForm({
       {credential && <input type="hidden" name="id" value={credential.id} />}
       {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
       <FormMessage ok={false} message={state.message} />
+      <PasswordPolicyNotice />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField
