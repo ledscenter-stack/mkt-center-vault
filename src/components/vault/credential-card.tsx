@@ -62,10 +62,13 @@ export function CredentialCard({
   credential: c,
   canEdit,
   showClient = true,
+  returnHref,
 }: {
   credential: CredentialView;
   canEdit: boolean;
   showClient?: boolean;
+  /** Para onde voltar depois de editar. */
+  returnHref?: string;
 }) {
   const vault = useVault();
   const [revealed, setRevealed] = useState<Partial<Record<Field, string>>>({});
@@ -135,7 +138,7 @@ export function CredentialCard({
   }
 
   return (
-    <li className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.06]">
+    <li className="min-w-0 rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.06]">
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
           <KeyRound className="size-5" />
@@ -166,7 +169,7 @@ export function CredentialCard({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem asChild>
-                <Link href={`/credenciais/${c.id}/editar`}>
+                <Link href={`/credenciais/${c.id}/editar${returnHref ? `?voltar=${encodeURIComponent(returnHref)}` : ""}`}>
                   <Pencil /> Editar
                 </Link>
               </DropdownMenuItem>
@@ -254,7 +257,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   return (
     <div className="flex min-h-10 items-center gap-2 rounded-xl bg-muted/50 pl-3">
       <dt className="w-24 shrink-0 text-xs text-muted-foreground">{label}</dt>
-      <dd className="flex min-w-0 flex-1 items-center justify-between gap-1 text-sm">{children}</dd>
+      <dd className="flex min-w-0 flex-1 items-center justify-between gap-1 text-sm [&>span]:min-w-0">{children}</dd>
     </div>
   );
 }

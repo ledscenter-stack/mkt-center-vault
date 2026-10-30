@@ -415,6 +415,20 @@ describe("financeiro e chaves", () => {
     ).rejects.toThrow(/check constraint/);
   });
 
+  it("excluir a organização inteira leva os membros junto", async () => {
+    const orgX = (
+      await db.query<{ id: string }>(`insert into public.organizations (name) values ('Para excluir') returning id`)
+    ).rows[0].id;
+    const dono = await createAuthUser(db, "dono-x@x.com");
+    await addMember(dono, "master", orgX);
+    await db.query(`delete from public.organizations where id = $1`, [orgX]);
+    const { rows } = await db.query<{ n: number }>(
+      `select count(*)::int as n from public.organization_members where organization_id = $1`,
+      [orgX]
+    );
+    expect(rows[0].n).toBe(0);
+  });
+
   it("não remove o último mestre", async () => {
     const org3 = (
       await db.query<{ id: string }>(`insert into public.organizations (name) values ('Solo') returning id`)
@@ -449,5 +463,48 @@ describe("PINs de acesso", () => {
     await expect(
       db.query(`update public.profiles set username = 'edigar' where id = $1`, [master2])
     ).rejects.toThrow(/unique/);
+  });
+});
+
+describe("mídia kit (storage)", () => {
+  const put = (tx: { query: PGlite["query"] }, name: string) =>
+    tx.query(`insert into storage.objects (bucket_id, name) values ('midia-kit', $1)`, [name]);
+
+  it("mestre envia arquivos na pasta do cliente", async () => {
+    await as(db, "authenticated", master1, async (tx) => {
+      await put(tx, `${clientA}/logos/logo.png`);
+      await put(tx, `${clientB}/videos/video.mp4`);
+    });
+  });
+
+  it("visualizador vê só o mídia kit do cliente liberado", async () => {
+    await as(db, "authenticated", viewerClient, async (tx) => {
+      const { rows } = await tx.query<{ name: string }>(`select name from storage.objects`);
+      expect(rows.map((r) => r.name)).toEqual([`${clientA}/logos/logo.png`]);
+    });
+  });
+
+  it("visualizador não envia nem apaga", async () => {
+    await expect(
+      as(db, "authenticated", viewerClient, (tx) => put(tx, `${clientA}/logos/invasor.png`))
+    ).rejects.toThrow(/row-level security/);
+    const del = await as(db, "authenticated", viewerClient, (tx) =>
+      tx.query(`delete from storage.objects where bucket_id = 'midia-kit'`)
+    );
+    expect(del.affectedRows).toBe(0);
+  });
+
+  it("recusa caminho fora do padrão <cliente>/... e cliente de outra organização", async () => {
+    await expect(
+      as(db, "authenticated", master1, (tx) => put(tx, `sem-cliente/arquivo.png`))
+    ).rejects.toThrow(/row-level security/);
+    const outsider = await createAuthUser(db, "dono2@outra.com");
+    const org2 = (
+      await db.query<{ id: string }>(`insert into public.organizations (name) values ('Agência 2') returning id`)
+    ).rows[0].id;
+    await addMember(outsider, "master", org2);
+    await expect(
+      as(db, "authenticated", outsider, (tx) => put(tx, `${clientA}/logos/x.png`))
+    ).rejects.toThrow(/row-level security/);
   });
 });

@@ -16,15 +16,6 @@ export function AcceptForm({ token, username }: { token: string; username: strin
       <Field label="Seu usuário" name="usernameDisplay" value={username} readOnly disabled />
       <PinField name="pin" label="Crie seu PIN de 6 números" errors={e.pin} />
       <PinField name="confirm" label="Repita o PIN" errors={e.confirm} />
-      <Field
-        label="E-mail para recuperar o PIN (opcional)"
-        name="email"
-        type="email"
-        inputMode="email"
-        autoComplete="email"
-        hint="Usado só se você esquecer o PIN."
-        errors={e.email}
-      />
       <SubmitButton>Criar meu acesso</SubmitButton>
     </form>
   );

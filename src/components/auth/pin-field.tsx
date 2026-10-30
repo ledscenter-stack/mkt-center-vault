@@ -30,12 +30,12 @@ export function PinField({
         {label}
       </label>
       <div className="relative">
-        <div className="flex gap-2.5" aria-hidden>
+        <div className="flex gap-2 sm:gap-2.5" aria-hidden>
           {Array.from({ length: 6 }, (_, i) => (
             <span
               key={i}
               className={cn(
-                "grid size-12 place-items-center rounded-2xl border-2 bg-card transition-colors",
+                "grid size-11 place-items-center rounded-2xl border-2 bg-card transition-colors sm:size-12",
                 i < value.length ? "border-primary" : "border-border",
                 i === value.length && "border-primary/50",
                 errors?.length && "border-destructive"

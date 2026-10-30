@@ -6,7 +6,6 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { appUrl } from "@/lib/env";
 import { hashToken, newToken } from "@/lib/tokens";
-import { hashSecret, newActivationCode } from "@/lib/pin-crypto";
 import { fieldErrors, invitationSchema, type FormState } from "@/lib/validation/auth";
 import { requireMaster } from "@/server/session";
 import { audit } from "@/server/audit";
@@ -21,7 +20,6 @@ export async function createInvitation(_: FormState, formData: FormData): Promis
   const parsed = invitationSchema.safeParse({
     fullName: formData.get("fullName"),
     username: formData.get("username"),
-    email: formData.get("email") ?? "",
     clientIds: formData.getAll("clientIds"),
     projectIds: formData.getAll("projectIds"),
     expiresInDays: formData.get("expiresInDays") ?? undefined,
@@ -49,7 +47,6 @@ export async function createInvitation(_: FormState, formData: FormData): Promis
       organization_id: session.organizationId,
       full_name: input.fullName,
       username: input.username,
-      email: input.email ?? null,
       role: "viewer",
       client_ids: input.clientIds,
       project_ids: input.projectIds,
@@ -144,9 +141,8 @@ export async function setMemberStatus(memberId: string, status: "active" | "inac
 }
 
 /**
- * Gera um novo código de ativação (uso único, 7 dias) e apaga o PIN atual.
- * Usado quando alguém esquece o PIN sem e-mail de recuperação ou fica bloqueado.
- * As sessões abertas da pessoa são encerradas.
+ * Redefine o PIN de alguém (esqueceu ou ficou bloqueado): apaga o PIN atual e
+ * encerra as sessões. No próximo acesso a pessoa cria um PIN novo.
  */
 export async function resetAccess(memberId: string): Promise<FormState> {
   const session = await requireMaster();
@@ -160,19 +156,18 @@ export async function resetAccess(memberId: string): Promise<FormState> {
     .maybeSingle();
   if (!member) return { ok: false, message: "Membro não encontrado." };
 
-  const code = newActivationCode();
   const admin = createAdminClient();
   const { error } = await admin.from("auth_pins").upsert({
     user_id: member.user_id,
     pin_hash: null,
     pin_set_at: null,
-    activation_hash: hashSecret(code, "activation"),
-    activation_expires_at: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+    activation_hash: null,
+    activation_expires_at: null,
     failed_attempts: 0,
     lock_count: 0,
     locked_until: null,
   });
-  if (error) return { ok: false, message: "Não foi possível gerar o código." };
+  if (error) return { ok: false, message: "Não foi possível redefinir o PIN." };
   await admin.rpc("revoke_user_sessions", { p_user_id: member.user_id });
 
   await audit({
@@ -183,5 +178,5 @@ export async function resetAccess(memberId: string): Promise<FormState> {
     entityId: id,
   });
   revalidatePath("/usuarios");
-  return { ok: true, data: { code } };
+  return { ok: true };
 }

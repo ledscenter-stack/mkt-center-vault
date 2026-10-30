@@ -6,7 +6,6 @@ import { navigationFor, type Role } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 
 function isActive(pathname: string, href: string) {
-  if (href === "/financeiro") return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

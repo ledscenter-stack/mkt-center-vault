@@ -41,14 +41,6 @@ export function InviteForm({
             placeholder="ex.: joao.silva"
             errors={state.fieldErrors?.username}
           />
-          <Field
-            label="E-mail de recuperação (opcional)"
-            name="email"
-            type="email"
-            inputMode="email"
-            autoComplete="off"
-            errors={state.fieldErrors?.email}
-          />
           <p className="-mt-1 text-xs text-muted-foreground">
             Convites criam <strong>visualizadores</strong>. Os 3 administradores mestres já estão
             cadastrados.
@@ -56,16 +48,16 @@ export function InviteForm({
 
           {(
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1.5 text-sm font-medium">O que a pessoa pode ver</legend>
+              <legend className="mb-1.5 text-sm font-medium">Quais projetos a pessoa pode ver</legend>
               {clients.length === 0 ? (
                 <p className="rounded-xl bg-muted px-3 py-3 text-xs text-muted-foreground">
-                  Cadastre clientes primeiro (Fase 4). Visualizadores só enxergam clientes ou
-                  projetos liberados aqui.
+                  Nenhum projeto disponível. Visualizadores só enxergam
+                  os projetos marcados aqui.
                 </p>
               ) : (
                 <div className="flex max-h-64 flex-col gap-1 overflow-y-auto rounded-xl border p-2">
                   {clients.map((c) => (
-                    <CheckRow key={c.id} name="clientIds" value={c.id} label={c.name} hint="Cliente inteiro" />
+                    <CheckRow key={c.id} name="clientIds" value={c.id} label={c.name} hint="Projeto inteiro" />
                   ))}
                   {projects.map((p) => (
                     <CheckRow

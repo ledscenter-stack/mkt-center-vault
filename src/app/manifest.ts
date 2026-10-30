@@ -21,9 +21,9 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Credenciais", url: "/credenciais" },
-      { name: "Clientes", url: "/clientes" },
-      { name: "Vencimentos", url: "/financeiro/calendario" },
+      { name: "Rádio Conexão Católica", url: "/projetos/radio" },
+      { name: "Site do Roberto", url: "/projetos/roberto" },
+      { name: "Pousada", url: "/projetos/pousada" },
     ],
   };
 }

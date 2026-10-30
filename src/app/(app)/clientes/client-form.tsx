@@ -7,7 +7,7 @@ import { Field, FormMessage, SelectField, SubmitButton, TextareaField } from "@/
 import { Button } from "@/components/ui/button";
 import type { ClientRow } from "@/server/queries";
 
-export function ClientForm({ client }: { client?: ClientRow }) {
+export function ClientForm({ client, back = "/dashboard" }: { client?: ClientRow; back?: string }) {
   const [state, action] = useActionState(saveClient, {});
   const e = state.fieldErrors ?? {};
   const v = (k: keyof ClientRow) => (client?.[k] as string | null | undefined) ?? "";
@@ -15,9 +15,10 @@ export function ClientForm({ client }: { client?: ClientRow }) {
   return (
     <form action={action} className="flex max-w-2xl flex-col gap-4" noValidate>
       {client && <input type="hidden" name="id" value={client.id} />}
+      <input type="hidden" name="voltar" value={back} />
       <FormMessage ok={false} message={state.message} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Nome do cliente *" name="name" defaultValue={v("name")} errors={e.name} />
+        <Field label="Nome do projeto *" name="name" defaultValue={v("name")} errors={e.name} />
         <Field label="Empresa" name="company_name" defaultValue={v("company_name")} errors={e.company_name} />
         <Field
           label="CPF ou CNPJ"
@@ -40,7 +41,7 @@ export function ClientForm({ client }: { client?: ClientRow }) {
       <TextareaField label="Observações" name="notes" defaultValue={v("notes")} errors={e.notes} />
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button asChild variant="ghost" className="h-12 md:h-11">
-          <Link href={client ? `/clientes/${client.id}` : "/clientes"}>Cancelar</Link>
+          <Link href={back}>Cancelar</Link>
         </Button>
         <div className="sm:w-56">
           <SubmitButton>{client ? "Salvar alterações" : "Cadastrar cliente"}</SubmitButton>

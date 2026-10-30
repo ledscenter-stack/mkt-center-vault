@@ -19,7 +19,8 @@ export async function proxy(request: NextRequest) {
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
     // Atributos style="" são usados por Radix e Recharts; scripts continuam travados.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data:",
+    `img-src 'self' blob: data: ${supabaseOrigin}`.trim(),
+    `media-src 'self' blob: ${supabaseOrigin}`.trim(),
     "font-src 'self'",
     `connect-src 'self' ${supabaseOrigin} ${supabaseWs}`.trim(),
     "object-src 'none'",
@@ -42,7 +43,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/((?!api|_next/static|_next/image|favicon.ico|brand/|icons/|icon\.png|apple-icon\.png).*)",
+      source: "/((?!api|_next/static|_next/image|favicon.ico|brand/|icons/|avatars/|icon\.png|apple-icon\.png).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

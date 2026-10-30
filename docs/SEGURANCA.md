@@ -10,9 +10,11 @@ O login não usa e-mail e senha. Cada pessoa toca no próprio nome e digita um *
 6 números**. Usuários padrão: os 3 administradores mestres **Edigar, Roberto e Aurélio**
 (script `scripts/provisionar-mestres.mts`).
 
-- **Primeiro acesso:** exige um **código de ativação** de 8 números, de uso único e válido
-  por 7 dias, entregue a cada pessoa. Sem ele, quem abrisse o link primeiro poderia criar
-  o PIN no lugar de outra pessoa. Um mestre gera um novo código em *Usuários*.
+- **Primeiro acesso (decisão da MKT, 30/10/2026):** a pessoa toca no próprio nome, cria o
+  PIN e já entra — **sem código de ativação**. Risco aceito: enquanto alguém não criou o PIN,
+  quem abrir o app primeiro pode criá-lo no lugar dessa pessoa. Por isso cada mestre deve
+  criar o PIN assim que receber o acesso. A gravação é condicional (só se ainda não houver
+  PIN), então um PIN existente nunca é sobrescrito por esta tela.
 - **Guarda do PIN:** `scrypt` (N=2¹⁵, r=8) com salt individual e **pepper** (`AUTH_PEPPER`,
   só no servidor). Com uma cópia apenas do banco não dá para testar as 1 milhão de
   combinações offline. Tabela `auth_pins` acessível só pelo servidor.
@@ -20,10 +22,13 @@ O login não usa e-mail e senha. Cada pessoa toca no próprio nome e digita um *
   tempo, até 24 h. Tudo registrado na auditoria.
 - **Sessão:** depois de conferir o PIN, o servidor abre a sessão do Supabase Auth com uma
   senha interna derivada do pepper. O PIN nunca é enviado ao Supabase.
-- **Esqueci o PIN:** só funciona com o **e-mail de recuperação já cadastrado** para aquele
-  usuário (link enviado pelo Supabase). Sem e-mail, um mestre gera novo código de ativação.
-  No plano grátis o e-mail padrão do Supabase só entrega para membros da equipe da
-  organização no Supabase; para outros endereços é preciso um SMTP próprio.
+- **Esqueci o PIN:** não há recuperação por e-mail. A tela de login mostra o contato do
+  suporte no WhatsApp ((11) 97890-9876, em `src/config/policies.ts`). Um mestre usa
+  **Usuários → Redefinir PIN**, que apaga o PIN e encerra as sessões; a pessoa cria um novo
+  no próximo acesso.
+- **Mídia kit:** arquivos no bucket privado `midia-kit` do Supabase Storage
+  (`<cliente>/<categoria>/<arquivo>`, até 50 MB). Ver: quem pode ver o cliente; enviar e
+  apagar: mestres. Acesso só por links temporários de 1 h. Plano grátis: 1 GB no total.
 - **Impacto no cofre (Fase 3):** um PIN de 6 dígitos é fraco demais para derivar a chave do
   cofre no navegador (1 milhão de combinações). Por isso o modelo de "conhecimento zero"
   descrito nas seções 2–6 abaixo **foi substituído** pelo modelo da seção 0.1. As tabelas

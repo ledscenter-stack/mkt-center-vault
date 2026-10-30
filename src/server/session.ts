@@ -9,6 +9,7 @@ export type Session = {
   /** Id da sessão de login (claim session_id): amarra o desbloqueio do cofre a ela. */
   sessionId: string;
   email: string;
+  username: string | null;
   fullName: string;
   role: Role;
   organizationId: string;
@@ -36,7 +37,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name, email, status")
+    .select("full_name, email, status, username")
     .eq("id", userId)
     .maybeSingle();
 
@@ -46,6 +47,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
     userId,
     sessionId,
     email: profile.email ?? "",
+    username: profile.username ?? null,
     fullName: profile.full_name,
     role: member.role,
     organizationId: member.organization_id,

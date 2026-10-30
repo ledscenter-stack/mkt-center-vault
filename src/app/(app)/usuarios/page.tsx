@@ -3,7 +3,6 @@ import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/page-header";
-import { ModulePending } from "@/components/layout/module-pending";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -14,7 +13,7 @@ export const metadata: Metadata = { title: "Usuários" };
 
 export default async function UsersPage() {
   if (!isSupabaseConfigured()) {
-    return <ModulePending href="/usuarios" summary="Administradores mestres e visualizadores." />;
+    return <p className="text-sm text-muted-foreground">Banco de dados ainda não conectado.</p>;
   }
   const session = await requireMaster();
   const supabase = await createClient();
@@ -66,12 +65,12 @@ export default async function UsersPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        title="Usuários"
+        title="Pessoas com acesso"
         description={`${activeMasters} de 3 administradores mestres ativos · ${rows.length - activeMasters} outro(s) acesso(s)`}
         action={
           <Button asChild className="h-10">
             <Link href="/convites">
-              <UserPlus /> Convidar
+              <UserPlus /> Convidar alguém
             </Link>
           </Button>
         }
@@ -82,8 +81,8 @@ export default async function UsersPage() {
         ))}
       </ul>
       <p className="text-xs text-muted-foreground">
-        O novo código de ativação apaga o PIN atual da pessoa e encerra as sessões dela; no
-        próximo acesso ela cria outro PIN. Nenhum administrador vê o PIN de ninguém.
+        <strong>Redefinir PIN</strong> apaga o PIN atual da pessoa e encerra as sessões dela; no próximo acesso
+        ela cria outro PIN. Nenhum administrador vê o PIN de ninguém.
       </p>
     </div>
   );

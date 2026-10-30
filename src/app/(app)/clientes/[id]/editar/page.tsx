@@ -8,7 +8,10 @@ import { ClientForm } from "../../client-form";
 
 export const metadata: Metadata = { title: "Editar cliente" };
 
-export default async function EditClientPage({ params }: PageProps<"/clientes/[id]/editar">) {
+const safeBack = (v: unknown) =>
+  typeof v === "string" && /^\/projetos\/[a-z0-9-]+(\?aba=[a-z]+)?$/.test(v) ? v : "/dashboard";
+
+export default async function EditClientPage({ params, searchParams }: PageProps<"/clientes/[id]/editar">) {
   await requireMaster();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
@@ -17,8 +20,8 @@ export default async function EditClientPage({ params }: PageProps<"/clientes/[i
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title={`Editar ${client.name}`} />
-      <ClientForm client={client} />
+      <PageHeader title={`Informações: ${client.name}`} />
+      <ClientForm client={client} back={safeBack((await searchParams).voltar)} />
     </div>
   );
 }

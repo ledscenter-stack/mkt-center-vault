@@ -6,9 +6,12 @@ import { getCredential, listCategories, listClients } from "@/server/queries";
 import { requireMaster } from "@/server/session";
 import { CredentialForm } from "../../credential-form";
 
-export const metadata: Metadata = { title: "Editar credencial" };
+export const metadata: Metadata = { title: "Editar acesso" };
 
-export default async function EditCredentialPage({ params }: PageProps<"/credenciais/[id]/editar">) {
+const safeBack = (v: unknown) =>
+  typeof v === "string" && /^\/projetos\/[a-z0-9-]+(\?aba=[a-z]+)?$/.test(v) ? v : "/dashboard";
+
+export default async function EditCredentialPage({ params, searchParams }: PageProps<"/credenciais/[id]/editar">) {
   await requireMaster();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
@@ -18,7 +21,12 @@ export default async function EditCredentialPage({ params }: PageProps<"/credenc
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title={`Editar ${credential.service_name}`} description={credential.client_name} />
-      <CredentialForm clients={clients} categories={categories} credential={credential} />
+      <CredentialForm
+        clients={clients}
+        categories={categories}
+        credential={credential}
+        back={safeBack((await searchParams).voltar)}
+      />
     </div>
   );
 }

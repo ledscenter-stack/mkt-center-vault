@@ -10,6 +10,12 @@ import { clientSchema, credentialSchema } from "@/lib/validation/records";
 import { requireMaster } from "@/server/session";
 import { audit } from "@/server/audit";
 
+/** Destino seguro depois de salvar: só páginas internas de projeto. */
+function backTo(formData: FormData, fallback: string) {
+  const v = formData.get("voltar");
+  return typeof v === "string" && /^\/projetos\/[a-z0-9-]+(\?aba=[a-z]+)?$/.test(v) ? v : fallback;
+}
+
 /** Erro amigável a partir de erros do Postgres/RLS. */
 function friendly(error: { code?: string; message: string }) {
   if (error.code === "23503") return "Este registro está em uso por outros cadastros e não pode ser excluído.";
@@ -46,8 +52,8 @@ export async function saveClient(_: FormState, formData: FormData): Promise<Form
     entityType: "client",
     entityId: data.id,
   });
-  revalidatePath("/clientes");
-  redirect(`/clientes/${data.id}`);
+  revalidatePath("/projetos", "layout");
+  redirect(backTo(formData, "/dashboard"));
 }
 
 export async function deleteClient(clientId: string): Promise<FormState> {
@@ -114,9 +120,8 @@ export async function saveCredential(_: FormState, formData: FormData): Promise<
     entityId: credentialId,
     metadata: { secret_changed: secretChanged },
   });
-  revalidatePath("/credenciais");
-  revalidatePath(`/clientes/${fields.client_id}`);
-  redirect(formData.get("returnTo") === "client" ? `/clientes/${fields.client_id}?aba=credenciais` : "/credenciais");
+  revalidatePath("/projetos", "layout");
+  redirect(backTo(formData, "/dashboard"));
 }
 
 export async function deleteCredential(credentialId: string): Promise<FormState> {
@@ -132,6 +137,6 @@ export async function deleteCredential(credentialId: string): Promise<FormState>
     entityType: "credential",
     entityId: id,
   });
-  revalidatePath("/credenciais");
+  revalidatePath("/projetos", "layout");
   return { ok: true };
 }

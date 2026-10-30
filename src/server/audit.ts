@@ -21,7 +21,9 @@ export type AuditAction =
   | "client.deleted"
   | "credential.created"
   | "credential.updated"
-  | "credential.deleted";
+  | "credential.deleted"
+  | "media.uploaded"
+  | "media.deleted";
 
 /**
  * Grava um evento na auditoria (tabela somente-inserção).

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import { KeyRound, MoreVertical, UserCheck, UserX } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { resetAccess, setMemberStatus } from "@/server/member-actions";
 import { cn } from "@/lib/utils";
+import { UserAvatar } from "@/components/shared/user-avatar";
 
 export type MemberView = {
   id: string;
@@ -36,20 +37,12 @@ const lastAccess = (iso: string | null) =>
 
 export function MemberRow({ member }: { member: MemberView }) {
   const [pending, start] = useTransition();
-  const [code, setCode] = useState<string | null>(null);
   const active = member.status === "active";
 
   return (
     <li className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.06]">
       <div className="flex items-center gap-3">
-        <div
-          className={cn(
-            "grid size-10 shrink-0 place-items-center rounded-full text-sm font-bold",
-            member.role === "master" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
-          )}
-        >
-          {member.fullName.slice(0, 1).toUpperCase()}
-        </div>
+        <UserAvatar username={member.username} name={member.fullName} highlight={member.role === "master"} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span className="truncate text-sm font-semibold">{member.fullName}</span>
@@ -57,7 +50,6 @@ export function MemberRow({ member }: { member: MemberView }) {
           </div>
           <div className="truncate text-xs text-muted-foreground">
             @{member.username}
-            {member.recoveryEmail ? ` · ${member.recoveryEmail}` : " · sem e-mail de recuperação"}
           </div>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-medium text-accent-foreground">
@@ -79,7 +71,7 @@ export function MemberRow({ member }: { member: MemberView }) {
                 member.access === "locked" && "bg-danger-soft text-danger"
               )}
             >
-              {member.access === "active" ? "PIN criado" : member.access === "pending" ? "Aguardando 1º acesso" : "Bloqueado"}
+              {member.access === "active" ? "PIN criado" : member.access === "pending" ? "Aguardando criar PIN" : "Bloqueado"}
             </span>
             <span className="px-1 py-0.5 text-[11px] text-muted-foreground">
               Último acesso: {lastAccess(member.lastSignInAt)}
@@ -97,13 +89,14 @@ export function MemberRow({ member }: { member: MemberView }) {
               <DropdownMenuItem
                 onSelect={() =>
                   start(async () => {
+                    if (!confirm(`Redefinir o PIN de ${member.fullName}? Ele(a) criará um novo PIN no próximo acesso — avise para fazer isso logo.`)) return;
                     const r = await resetAccess(member.id);
-                    if (r.ok && r.data?.code) setCode(r.data.code);
-                    else toast.error(r.message ?? "Falha ao gerar código");
+                    if (r.ok) toast.success(`PIN de ${member.fullName} apagado. No próximo acesso será criado um novo.`);
+                    else toast.error(r.message ?? "Falha ao redefinir");
                   })
                 }
               >
-                <KeyRound /> Novo código de ativação
+                <KeyRound /> Redefinir PIN
               </DropdownMenuItem>
               <DropdownMenuItem
                 variant={active ? "destructive" : "default"}
@@ -121,15 +114,6 @@ export function MemberRow({ member }: { member: MemberView }) {
           </DropdownMenu>
         )}
       </div>
-      {code && (
-        <div className="mt-3 rounded-xl border bg-muted/50 p-3">
-          <p className="text-xs text-muted-foreground">
-            Código de ativação de {member.fullName} (vale 7 dias, uso único). Envie só para essa
-            pessoa — ele não será mostrado de novo.
-          </p>
-          <div className="mt-2 font-mono text-2xl font-bold tracking-[0.3em] select-all">{code}</div>
-        </div>
-      )}
     </li>
   );
 }

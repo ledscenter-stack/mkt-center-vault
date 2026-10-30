@@ -31,15 +31,20 @@ export function CredentialForm({
   categories,
   credential,
   presetClientId,
-  returnTo,
+  allowedGroups,
+  back,
 }: {
   clients: Option[];
   categories: CategoryOption[];
   credential?: CredentialFormValue;
   presetClientId?: string;
-  returnTo?: "client";
+  /** Só mostra categorias destes grupos (aba de origem). */
+  allowedGroups?: CategoryGroup[];
+  /** Página para onde voltar ao salvar/cancelar. */
+  back: string;
 }) {
   const [state, action] = useActionState(saveCredential, {});
+  const lockedClient = clients.find((c) => c.id === (credential?.client_id ?? presetClientId));
   const e = state.fieldErrors ?? {};
   const isEdit = Boolean(credential);
   const keepHint = (has?: boolean) => (isEdit && has ? "Deixe em branco para manter o valor atual." : undefined);
@@ -47,31 +52,36 @@ export function CredentialForm({
   return (
     <form action={action} className="flex max-w-2xl flex-col gap-4" noValidate autoComplete="off">
       {credential && <input type="hidden" name="id" value={credential.id} />}
-      {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
+      <input type="hidden" name="voltar" value={back} />
       <FormMessage ok={false} message={state.message} />
       <PasswordPolicyNotice />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField
-          label="Cliente *"
-          name="client_id"
-          defaultValue={credential?.client_id ?? presetClientId ?? ""}
-          errors={e.client_id}
-        >
-          <option value="" disabled>
-            Escolha o cliente
-          </option>
-          {clients.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
+        {lockedClient ? (
+          <div className="flex flex-col gap-1.5">
+            <input type="hidden" name="client_id" value={lockedClient.id} />
+            <span className="text-sm font-medium">Projeto</span>
+            <span className="flex h-12 items-center rounded-xl bg-muted px-3 text-base font-medium md:h-11 md:text-sm">
+              {lockedClient.name}
+            </span>
+          </div>
+        ) : (
+          <SelectField label="Projeto *" name="client_id" defaultValue="" errors={e.client_id}>
+            <option value="" disabled>
+              Escolha o projeto
             </option>
-          ))}
-        </SelectField>
-        <SelectField label="Categoria *" name="category_id" defaultValue={credential?.category_id ?? ""} errors={e.category_id}>
+            {clients.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </SelectField>
+        )}
+        <SelectField label="Tipo de acesso *" name="category_id" defaultValue={credential?.category_id ?? ""} errors={e.category_id}>
           <option value="" disabled>
-            Escolha a categoria
+            Escolha o tipo
           </option>
-          {GROUP_ORDER.map((g) => (
+          {GROUP_ORDER.filter((g) => !allowedGroups || allowedGroups.includes(g)).map((g) => (
             <optgroup key={g} label={GROUP_LABEL[g]}>
               {categories
                 .filter((c) => c.group === g)
@@ -84,14 +94,14 @@ export function CredentialForm({
           ))}
         </SelectField>
         <Field
-          label="Nome do serviço *"
+          label="Nome (para identificar) *"
           name="service_name"
-          placeholder="ex.: Instagram da loja"
+          placeholder="ex.: Instagram oficial"
           defaultValue={credential?.service_name}
           errors={e.service_name}
         />
         <Field
-          label="Endereço de acesso"
+          label="Endereço (link) de acesso"
           name="access_url"
           inputMode="url"
           placeholder="site.com.br/wp-admin"
@@ -144,7 +154,7 @@ export function CredentialForm({
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button asChild variant="ghost" className="h-12 md:h-11">
-          <Link href={returnTo === "client" && presetClientId ? `/clientes/${presetClientId}?aba=credenciais` : "/credenciais"}>
+          <Link href={back}>
             Cancelar
           </Link>
         </Button>

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/shared/page-header";
-import { ModulePending } from "@/components/layout/module-pending";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { requireMaster } from "@/server/session";
@@ -11,7 +10,7 @@ export const metadata: Metadata = { title: "Convites" };
 
 export default async function InvitationsPage() {
   if (!isSupabaseConfigured()) {
-    return <ModulePending href="/convites" summary="Convites por link para mestres e visualizadores." />;
+    return <p className="text-sm text-muted-foreground">Banco de dados ainda não conectado.</p>;
   }
   await requireMaster();
   const supabase = await createClient();

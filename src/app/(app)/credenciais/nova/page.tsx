@@ -1,39 +1,34 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageHeader } from "@/components/shared/page-header";
+import { TAB_GROUPS, type ProjectTab } from "@/config/featured";
 import { listCategories, listClients } from "@/server/queries";
 import { requireMaster } from "@/server/session";
 import { CredentialForm } from "../credential-form";
 
-export const metadata: Metadata = { title: "Nova credencial" };
+export const metadata: Metadata = { title: "Adicionar acesso" };
+
+const safeBack = (v: unknown) =>
+  typeof v === "string" && /^\/projetos\/[a-z0-9-]+(\?aba=[a-z]+)?$/.test(v) ? v : "/dashboard";
 
 export default async function NewCredentialPage({ searchParams }: PageProps<"/credenciais/nova">) {
   await requireMaster();
-  const { cliente } = await searchParams;
+  const { cliente, aba, voltar } = await searchParams;
   const [clients, categories] = await Promise.all([listClients(), listCategories()]);
-  const presetClientId = typeof cliente === "string" ? cliente : undefined;
+  const groups = typeof aba === "string" ? TAB_GROUPS[aba as ProjectTab] : undefined;
 
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        title="Nova credencial"
-        description="Senha, recuperação e observações são cifradas antes de ir para o banco."
+        title="Adicionar acesso"
+        description="A senha, o código de recuperação e as observações ficam guardados com proteção."
       />
-      {clients.length === 0 ? (
-        <p className="rounded-xl bg-muted px-4 py-3 text-sm">
-          Cadastre um cliente antes.{" "}
-          <Link href="/clientes/novo" className="font-medium text-primary hover:underline">
-            Novo cliente
-          </Link>
-        </p>
-      ) : (
-        <CredentialForm
-          clients={clients}
-          categories={categories}
-          presetClientId={presetClientId}
-          returnTo={presetClientId ? "client" : undefined}
-        />
-      )}
+      <CredentialForm
+        clients={clients}
+        categories={categories}
+        presetClientId={typeof cliente === "string" ? cliente : undefined}
+        allowedGroups={groups}
+        back={safeBack(voltar)}
+      />
     </div>
   );
 }

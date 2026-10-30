@@ -7,13 +7,6 @@ export const emailSchema = z
   .max(254)
   .pipe(z.email({ error: "Informe um e-mail válido" }));
 
-/** E-mail opcional: campo vazio vira undefined. */
-const optionalEmail = z
-  .string()
-  .trim()
-  .transform((v) => (v === "" ? undefined : v))
-  .pipe(emailSchema.optional());
-
 export const usernameSchema = z
   .string()
   .trim()
@@ -47,26 +40,13 @@ export const loginPinSchema = z.object({
   pin: z.string().regex(/^\d{6}$/, { error: "Digite os 6 números do PIN" }),
 });
 
-export const activationSchema = z
-  .object({
-    username: usernameSchema,
-    code: z.string().trim().regex(/^\d{8}$/, { error: "O código de ativação tem 8 números" }),
-    email: optionalEmail,
-    ...confirmedPin,
-  })
+export const firstPinSchema = z
+  .object({ username: usernameSchema, ...confirmedPin })
   .refine(pinsMatch, mismatch);
-
-export const forgotPinSchema = z.object({
-  username: usernameSchema,
-  email: emailSchema,
-});
-
-export const newPinSchema = z.object(confirmedPin).refine(pinsMatch, mismatch);
 
 export const acceptInvitationSchema = z
   .object({
     token: z.string().regex(/^[A-Za-z0-9_-]{43}$/, { error: "Convite inválido" }),
-    email: optionalEmail,
     ...confirmedPin,
   })
   .refine(pinsMatch, mismatch);
@@ -74,7 +54,6 @@ export const acceptInvitationSchema = z
 export const invitationSchema = z.object({
   fullName: fullNameSchema,
   username: usernameSchema,
-  email: optionalEmail,
   clientIds: z.array(z.uuid()).max(500).default([]),
   projectIds: z.array(z.uuid()).max(500).default([]),
   expiresInDays: z.coerce.number().int().min(1).max(14).default(7),
