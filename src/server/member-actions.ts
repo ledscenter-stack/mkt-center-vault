@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { appUrl } from "@/lib/env";
 import { hashToken, newToken } from "@/lib/tokens";
+import { hashSecret, newActivationCode } from "@/lib/pin-crypto";
 import { fieldErrors, invitationSchema, type FormState } from "@/lib/validation/auth";
 import { requireMaster } from "@/server/session";
 import { audit } from "@/server/audit";
@@ -18,8 +19,9 @@ import { audit } from "@/server/audit";
 export async function createInvitation(_: FormState, formData: FormData): Promise<FormState> {
   const session = await requireMaster();
   const parsed = invitationSchema.safeParse({
-    email: formData.get("email"),
-    role: formData.get("role"),
+    fullName: formData.get("fullName"),
+    username: formData.get("username"),
+    email: formData.get("email") ?? "",
     clientIds: formData.getAll("clientIds"),
     projectIds: formData.getAll("projectIds"),
     expiresInDays: formData.get("expiresInDays") ?? undefined,
@@ -27,33 +29,30 @@ export async function createInvitation(_: FormState, formData: FormData): Promis
   if (!parsed.success) return fieldErrors(parsed.error);
   const input = parsed.data;
 
-  if (input.role === "viewer" && input.clientIds.length + input.projectIds.length === 0) {
+  if (input.clientIds.length + input.projectIds.length === 0) {
     return { ok: false, message: "Escolha ao menos um cliente ou projeto para o visualizador." };
   }
 
+  const { data: taken } = await createAdminClient()
+    .from("profiles")
+    .select("id")
+    .eq("username", input.username)
+    .maybeSingle();
+  if (taken) return { ok: false, fieldErrors: { username: ["Este nome de usuário já existe"] } };
+
   const supabase = await createClient();
-
-  if (input.role === "master") {
-    const { count } = await supabase
-      .from("organization_members")
-      .select("id", { count: "exact", head: true })
-      .eq("role", "master")
-      .eq("status", "active");
-    if ((count ?? 0) >= 3) {
-      return { ok: false, message: "Já existem 3 administradores mestres ativos." };
-    }
-  }
-
   const token = newToken();
   const expiresAt = new Date(Date.now() + input.expiresInDays * 86_400_000);
   const { data, error } = await supabase
     .from("invitations")
     .insert({
       organization_id: session.organizationId,
-      email: input.email,
-      role: input.role,
-      client_ids: input.role === "viewer" ? input.clientIds : [],
-      project_ids: input.role === "viewer" ? input.projectIds : [],
+      full_name: input.fullName,
+      username: input.username,
+      email: input.email ?? null,
+      role: "viewer",
+      client_ids: input.clientIds,
+      project_ids: input.projectIds,
       token_hash: hashToken(token),
       expires_at: expiresAt.toISOString(),
       invited_by: session.userId,
@@ -69,14 +68,14 @@ export async function createInvitation(_: FormState, formData: FormData): Promis
     organizationId: session.organizationId,
     entityType: "invitation",
     entityId: data.id,
-    metadata: { email: input.email, role: input.role },
+    metadata: { username: input.username, role: "viewer" },
   });
   revalidatePath("/convites");
 
   return {
     ok: true,
-    message: "Convite criado. Envie o link abaixo para a pessoa — ele só aparece agora.",
-    data: { link: `${appUrl()}/convite/${token}`, email: input.email },
+    message: `Convite criado para ${input.fullName}. Envie o link abaixo — ele só aparece agora.`,
+    data: { link: `${appUrl()}/convite/${token}` },
   };
 }
 
@@ -129,7 +128,7 @@ export async function setMemberStatus(memberId: string, status: "active" | "inac
 
   if (status === "inactive") {
     // Encerra sessões abertas da pessoa desativada.
-    await createAdminClient().auth.admin.signOut(member.user_id, "global").catch(() => {});
+    await createAdminClient().rpc("revoke_user_sessions", { p_user_id: member.user_id });
   }
 
   await audit({
@@ -145,10 +144,11 @@ export async function setMemberStatus(memberId: string, status: "active" | "inac
 }
 
 /**
- * Gera um link de redefinição da SENHA DE LOGIN de outro usuário.
- * Não dá acesso ao cofre: a senha do cofre e as chaves continuam só com a pessoa.
+ * Gera um novo código de ativação (uso único, 7 dias) e apaga o PIN atual.
+ * Usado quando alguém esquece o PIN sem e-mail de recuperação ou fica bloqueado.
+ * As sessões abertas da pessoa são encerradas.
  */
-export async function createRecoveryLink(memberId: string): Promise<FormState> {
+export async function resetAccess(memberId: string): Promise<FormState> {
   const session = await requireMaster();
   const id = z.uuid().parse(memberId);
   const supabase = await createClient();
@@ -158,28 +158,30 @@ export async function createRecoveryLink(memberId: string): Promise<FormState> {
     .select("user_id")
     .eq("id", id)
     .maybeSingle();
-  const { data: profile } = member
-    ? await supabase.from("profiles").select("email").eq("id", member.user_id).maybeSingle()
-    : { data: null };
-  const email = profile?.email;
-  if (!member || !email) return { ok: false, message: "Membro não encontrado." };
+  if (!member) return { ok: false, message: "Membro não encontrado." };
 
-  const { data, error } = await createAdminClient().auth.admin.generateLink({
-    type: "recovery",
-    email,
+  const code = newActivationCode();
+  const admin = createAdminClient();
+  const { error } = await admin.from("auth_pins").upsert({
+    user_id: member.user_id,
+    pin_hash: null,
+    pin_set_at: null,
+    activation_hash: hashSecret(code, "activation"),
+    activation_expires_at: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+    failed_attempts: 0,
+    lock_count: 0,
+    locked_until: null,
   });
-  if (error || !data.properties?.hashed_token) {
-    return { ok: false, message: "Não foi possível gerar o link." };
-  }
+  if (error) return { ok: false, message: "Não foi possível gerar o código." };
+  await admin.rpc("revoke_user_sessions", { p_user_id: member.user_id });
 
   await audit({
-    action: "auth.recovery_link_created",
+    action: "auth.access_reset",
     actorId: session.userId,
     organizationId: session.organizationId,
     entityType: "member",
     entityId: id,
   });
-
-  const link = `${appUrl()}/auth/confirmar?token_hash=${data.properties.hashed_token}&type=recovery&next=/redefinir-senha`;
-  return { ok: true, data: { link, email } };
+  revalidatePath("/usuarios");
+  return { ok: true, data: { code } };
 }

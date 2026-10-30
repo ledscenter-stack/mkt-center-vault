@@ -9,7 +9,9 @@ import { cn } from "@/lib/utils";
 
 export type InvitationView = {
   id: string;
-  email: string;
+  full_name: string | null;
+  username: string | null;
+  email: string | null;
   role: "master" | "viewer";
   expires_at: string;
   accepted_at: string | null;
@@ -48,7 +50,9 @@ export function InvitationList({ items }: { items: InvitationView[] }) {
                 className="flex items-center gap-3 rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.06]"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium">{i.email}</div>
+                  <div className="truncate text-sm font-medium">
+                    {i.full_name ?? i.email} {i.username && <span className="text-muted-foreground">@{i.username}</span>}
+                  </div>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                     <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", s.cls)}>
                       {s.label}

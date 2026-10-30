@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { ModulePending } from "@/components/layout/module-pending";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { requireMaster } from "@/server/session";
 import { MemberRow, type MemberView } from "./member-row";
 
@@ -26,18 +27,36 @@ export default async function UsersPage() {
 
   const ids = (members ?? []).map((m) => m.user_id);
   const { data: profiles } = ids.length
-    ? await supabase.from("profiles").select("id, full_name, email, last_sign_in_at").in("id", ids)
+    ? await supabase
+        .from("profiles")
+        .select("id, full_name, username, email, last_sign_in_at")
+        .in("id", ids)
     : { data: [] };
   const byId = new Map((profiles ?? []).map((p) => [p.id, p]));
+  // A situação do PIN fica numa tabela só do servidor (já conferido: quem pede é mestre).
+  const { data: pins } = ids.length
+    ? await createAdminClient()
+        .from("auth_pins")
+        .select("user_id, pin_hash, activation_hash, locked_until")
+        .in("user_id", ids)
+    : { data: [] };
+  const pinById = new Map((pins ?? []).map((p) => [p.user_id, p]));
 
   const rows: MemberView[] = (members ?? []).map((m) => {
     const p = byId.get(m.user_id);
+    const pin = pinById.get(m.user_id);
     return {
       id: m.id,
       role: m.role,
       status: m.status,
       fullName: p?.full_name ?? "—",
-      email: p?.email ?? "—",
+      username: p?.username ?? "—",
+      recoveryEmail: p?.email ?? null,
+      access: pin?.locked_until && new Date(pin.locked_until) > new Date()
+        ? "locked"
+        : pin?.pin_hash
+          ? "active"
+          : "pending",
       lastSignInAt: p?.last_sign_in_at ?? null,
       isSelf: m.user_id === session.userId,
     };
@@ -63,8 +82,8 @@ export default async function UsersPage() {
         ))}
       </ul>
       <p className="text-xs text-muted-foreground">
-        O link de redefinição troca apenas a <strong>senha de login</strong>. Nenhum
-        administrador consegue ver ou redefinir a senha do cofre de outra pessoa.
+        O novo código de ativação apaga o PIN atual da pessoa e encerra as sessões dela; no
+        próximo acesso ela cria outro PIN. Nenhum administrador vê o PIN de ninguém.
       </p>
     </div>
   );

@@ -1,10 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { createInvitation } from "@/server/member-actions";
 import { Field, FormMessage, SubmitButton } from "@/components/auth/form-fields";
 import { CopyLink } from "@/components/shared/copy-link";
-import { cn } from "@/lib/utils";
 
 type Option = { id: string; name: string };
 
@@ -16,7 +15,6 @@ export function InviteForm({
   projects: (Option & { client_id: string })[];
 }) {
   const [state, action] = useActionState(createInvitation, {});
-  const [role, setRole] = useState<"viewer" | "master">("viewer");
   const clientName = new Map(clients.map((c) => [c.id, c.name]));
 
   return (
@@ -34,47 +32,29 @@ export function InviteForm({
       ) : (
         <form action={action} className="flex flex-col gap-4" noValidate>
           <FormMessage ok={false} message={state.message} />
+          <Field label="Nome da pessoa" name="fullName" autoComplete="off" errors={state.fieldErrors?.fullName} />
           <Field
-            label="E-mail da pessoa"
+            label="Usuário (para entrar)"
+            name="username"
+            autoComplete="off"
+            autoCapitalize="none"
+            placeholder="ex.: joao.silva"
+            errors={state.fieldErrors?.username}
+          />
+          <Field
+            label="E-mail de recuperação (opcional)"
             name="email"
             type="email"
             inputMode="email"
             autoComplete="off"
             errors={state.fieldErrors?.email}
           />
+          <p className="-mt-1 text-xs text-muted-foreground">
+            Convites criam <strong>visualizadores</strong>. Os 3 administradores mestres já estão
+            cadastrados.
+          </p>
 
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1.5 text-sm font-medium">Tipo de acesso</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {(
-                [
-                  ["viewer", "Visualizador", "Só consulta clientes escolhidos"],
-                  ["master", "Mestre", "Acesso administrativo total"],
-                ] as const
-              ).map(([value, label, desc]) => (
-                <label
-                  key={value}
-                  className={cn(
-                    "flex cursor-pointer flex-col gap-0.5 rounded-xl border p-3 transition-colors",
-                    role === value ? "border-primary bg-accent" : "hover:bg-muted"
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="role"
-                    value={value}
-                    checked={role === value}
-                    onChange={() => setRole(value)}
-                    className="sr-only"
-                  />
-                  <span className="text-sm font-semibold">{label}</span>
-                  <span className="text-xs text-muted-foreground">{desc}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          {role === "viewer" && (
+          {(
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-1.5 text-sm font-medium">O que a pessoa pode ver</legend>
               {clients.length === 0 ? (

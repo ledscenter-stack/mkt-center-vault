@@ -10,8 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { CopyLink } from "@/components/shared/copy-link";
-import { createRecoveryLink, setMemberStatus } from "@/server/member-actions";
+import { resetAccess, setMemberStatus } from "@/server/member-actions";
 import { cn } from "@/lib/utils";
 
 export type MemberView = {
@@ -19,7 +18,9 @@ export type MemberView = {
   role: "master" | "viewer";
   status: "active" | "inactive";
   fullName: string;
-  email: string;
+  username: string;
+  recoveryEmail: string | null;
+  access: "active" | "pending" | "locked";
   lastSignInAt: string | null;
   isSelf: boolean;
 };
@@ -35,7 +36,7 @@ const lastAccess = (iso: string | null) =>
 
 export function MemberRow({ member }: { member: MemberView }) {
   const [pending, start] = useTransition();
-  const [link, setLink] = useState<string | null>(null);
+  const [code, setCode] = useState<string | null>(null);
   const active = member.status === "active";
 
   return (
@@ -54,7 +55,10 @@ export function MemberRow({ member }: { member: MemberView }) {
             <span className="truncate text-sm font-semibold">{member.fullName}</span>
             {member.isSelf && <span className="text-xs text-muted-foreground">(você)</span>}
           </div>
-          <div className="truncate text-xs text-muted-foreground">{member.email}</div>
+          <div className="truncate text-xs text-muted-foreground">
+            @{member.username}
+            {member.recoveryEmail ? ` · ${member.recoveryEmail}` : " · sem e-mail de recuperação"}
+          </div>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-medium text-accent-foreground">
               {member.role === "master" ? "Mestre" : "Visualizador"}
@@ -66,6 +70,16 @@ export function MemberRow({ member }: { member: MemberView }) {
               )}
             >
               {active ? "Ativo" : "Inativo"}
+            </span>
+            <span
+              className={cn(
+                "rounded-full px-2 py-0.5 text-[11px] font-medium",
+                member.access === "active" && "bg-success-soft text-success",
+                member.access === "pending" && "bg-warning-soft text-warning",
+                member.access === "locked" && "bg-danger-soft text-danger"
+              )}
+            >
+              {member.access === "active" ? "PIN criado" : member.access === "pending" ? "Aguardando 1º acesso" : "Bloqueado"}
             </span>
             <span className="px-1 py-0.5 text-[11px] text-muted-foreground">
               Último acesso: {lastAccess(member.lastSignInAt)}
@@ -83,13 +97,13 @@ export function MemberRow({ member }: { member: MemberView }) {
               <DropdownMenuItem
                 onSelect={() =>
                   start(async () => {
-                    const r = await createRecoveryLink(member.id);
-                    if (r.ok && r.data?.link) setLink(r.data.link);
-                    else toast.error(r.message ?? "Falha ao gerar link");
+                    const r = await resetAccess(member.id);
+                    if (r.ok && r.data?.code) setCode(r.data.code);
+                    else toast.error(r.message ?? "Falha ao gerar código");
                   })
                 }
               >
-                <KeyRound /> Gerar link de nova senha
+                <KeyRound /> Novo código de ativação
               </DropdownMenuItem>
               <DropdownMenuItem
                 variant={active ? "destructive" : "default"}
@@ -107,12 +121,13 @@ export function MemberRow({ member }: { member: MemberView }) {
           </DropdownMenu>
         )}
       </div>
-      {link && (
-        <div className="mt-3">
-          <p className="mb-2 text-xs text-muted-foreground">
-            Envie este link a {member.fullName}. Ele vale por pouco tempo e só redefine a senha de login.
+      {code && (
+        <div className="mt-3 rounded-xl border bg-muted/50 p-3">
+          <p className="text-xs text-muted-foreground">
+            Código de ativação de {member.fullName} (vale 7 dias, uso único). Envie só para essa
+            pessoa — ele não será mostrado de novo.
           </p>
-          <CopyLink link={link} shareText="Link para redefinir sua senha do MKT CENTER VAULT" />
+          <div className="mt-2 font-mono text-2xl font-bold tracking-[0.3em] select-all">{code}</div>
         </div>
       )}
     </li>

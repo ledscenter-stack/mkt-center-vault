@@ -4,6 +4,30 @@ Este documento define o modelo antes da implementação (Fase 3). Nenhum algorit
 inventado: só primitivas padronizadas, disponíveis na Web Crypto API, mais Argon2id
 (RFC 9106) via `hash-wasm`.
 
+## 0. Acesso por usuário + PIN (decisão da MKT Center, 30/10/2026)
+
+O login não usa e-mail e senha. Cada pessoa toca no próprio nome e digita um **PIN de
+6 números**. Usuários padrão: os 3 administradores mestres **Edigar, Roberto e Aurélio**
+(script `scripts/provisionar-mestres.mts`).
+
+- **Primeiro acesso:** exige um **código de ativação** de 8 números, de uso único e válido
+  por 7 dias, entregue a cada pessoa. Sem ele, quem abrisse o link primeiro poderia criar
+  o PIN no lugar de outra pessoa. Um mestre gera um novo código em *Usuários*.
+- **Guarda do PIN:** `scrypt` (N=2¹⁵, r=8) com salt individual e **pepper** (`AUTH_PEPPER`,
+  só no servidor). Com uma cópia apenas do banco não dá para testar as 1 milhão de
+  combinações offline. Tabela `auth_pins` acessível só pelo servidor.
+- **Bloqueio:** 5 PINs errados seguidos bloqueiam por 15 min; cada novo bloqueio dobra o
+  tempo, até 24 h. Tudo registrado na auditoria.
+- **Sessão:** depois de conferir o PIN, o servidor abre a sessão do Supabase Auth com uma
+  senha interna derivada do pepper. O PIN nunca é enviado ao Supabase.
+- **Esqueci o PIN:** só funciona com o **e-mail de recuperação já cadastrado** para aquele
+  usuário (link enviado pelo Supabase). Sem e-mail, um mestre gera novo código de ativação.
+  No plano grátis o e-mail padrão do Supabase só entrega para membros da equipe da
+  organização no Supabase; para outros endereços é preciso um SMTP próprio.
+- **Impacto no cofre (Fase 3):** um PIN de 6 dígitos é fraco demais para derivar sozinho a
+  chave do cofre. A chave do cofre será protegida por PIN **+** segredo do servidor, o que
+  protege contra vazamento só do banco, mas não é "conhecimento zero" em relação ao servidor.
+
 ## 1. Três segredos diferentes
 
 | Segredo | Para que serve | Onde vive | Quem conhece |

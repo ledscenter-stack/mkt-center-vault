@@ -141,7 +141,7 @@ describe("instalação e limite de mestres", () => {
     ).rejects.toThrow(/permission denied/);
     await expect(
       as(db, "anon", null, (tx) =>
-        tx.query(`select public.accept_invitation(repeat('a', 64), $1, 'X')`, [extra])
+        tx.query(`select public.accept_invitation(repeat('a', 64), $1, 'X', 'x')`, [extra])
       )
     ).rejects.toThrow(/permission denied/);
   });
@@ -299,6 +299,29 @@ describe("auditoria", () => {
   });
 });
 
+describe("auditoria e exclusão de usuários", () => {
+  it("excluir um usuário mantém o histórico (autor fica nulo)", async () => {
+    const temp = await createAuthUser(db, "temp@x.com");
+    await db.query(
+      `insert into public.audit_logs (organization_id, actor_id, action) values ($1, $2, 'auth.login')`,
+      [org, temp]
+    );
+    await db.query(`delete from auth.users where id = $1`, [temp]);
+    const { rows } = await db.query<{ n: number }>(
+      `select count(*)::int as n from public.audit_logs where action = 'auth.login' and actor_id is null`
+    );
+    expect(rows[0].n).toBeGreaterThan(0);
+  });
+
+  it("continua proibido trocar o autor por outra pessoa", async () => {
+    await expect(
+      as(db, "service_role", null, (tx) =>
+        tx.query(`update public.audit_logs set actor_id = $1 where actor_id is null`, [master1])
+      )
+    ).rejects.toThrow(/somente-inserção/);
+  });
+});
+
 describe("convites", () => {
   it("aceita uma vez, aplica escopo e recusa reuso", async () => {
     const invited = await createAuthUser(db, "novo@cliente.com");
@@ -311,7 +334,7 @@ describe("convites", () => {
       )
     );
     await as(db, "service_role", null, (tx) =>
-      tx.query(`select public.accept_invitation($1, $2, 'Novo')`, [hash, invited])
+      tx.query(`select public.accept_invitation($1, $2, 'Novo', 'novo')`, [hash, invited])
     );
     await as(db, "authenticated", invited, async (tx) => {
       const { rows } = await tx.query<{ id: string }>(`select id from public.credentials`);
@@ -319,24 +342,24 @@ describe("convites", () => {
     });
     await expect(
       as(db, "service_role", null, (tx) =>
-        tx.query(`select public.accept_invitation($1, $2, 'Novo')`, [hash, invited])
+        tx.query(`select public.accept_invitation($1, $2, 'Novo', 'novo2')`, [hash, invited])
       )
     ).rejects.toThrow(/inválido ou expirado/);
   });
 
-  it("recusa convite usado por outro e-mail", async () => {
+  it("recusa convite expirado", async () => {
     const other = await createAuthUser(db, "outro@x.com");
     const hash = "c".repeat(64);
     await db.query(
-      `insert into public.invitations (organization_id, email, role, token_hash, expires_at)
-       values ($1, 'certo@x.com', 'viewer', $2, now() + interval '1 day')`,
+      `insert into public.invitations (organization_id, role, token_hash, expires_at)
+       values ($1, 'viewer', $2, now() - interval '1 minute')`,
       [org, hash]
     );
     await expect(
       as(db, "service_role", null, (tx) =>
-        tx.query(`select public.accept_invitation($1, $2, 'X')`, [hash, other])
+        tx.query(`select public.accept_invitation($1, $2, 'X', 'outro')`, [hash, other])
       )
-    ).rejects.toThrow(/E-mail diferente/);
+    ).rejects.toThrow(/inválido ou expirado/);
   });
 
   it("visualizador não cria convites", async () => {
@@ -401,5 +424,30 @@ describe("financeiro e chaves", () => {
     await expect(
       db.query(`delete from public.organization_members where user_id = $1`, [solo])
     ).rejects.toThrow(/pelo menos um administrador/);
+  });
+});
+
+describe("PINs de acesso", () => {
+  it("ninguém além do servidor lê ou grava a tabela de PINs", async () => {
+    for (const role of ["anon", "authenticated"] as const) {
+      await expect(
+        as(db, role, role === "anon" ? null : master1, (tx) => tx.query(`select * from public.auth_pins`))
+      ).rejects.toThrow(/permission denied/);
+      await expect(
+        as(db, role, role === "anon" ? null : master1, (tx) =>
+          tx.query(`update public.auth_pins set failed_attempts = 0`)
+        )
+      ).rejects.toThrow(/permission denied/);
+    }
+  });
+
+  it("nomes de usuário são únicos e só aceitam o formato permitido", async () => {
+    await expect(
+      db.query(`update public.profiles set username = 'Nome Com Espaço' where id = $1`, [master1])
+    ).rejects.toThrow(/check constraint/);
+    await db.query(`update public.profiles set username = 'edigar' where id = $1`, [master1]);
+    await expect(
+      db.query(`update public.profiles set username = 'edigar' where id = $1`, [master2])
+    ).rejects.toThrow(/unique/);
   });
 });

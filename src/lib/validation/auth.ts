@@ -7,56 +7,74 @@ export const emailSchema = z
   .max(254)
   .pipe(z.email({ error: "Informe um e-mail válido" }));
 
-/** Mesma regra do Supabase Auth (config.toml): 12+ caracteres, maiúscula, minúscula e número. */
-export const newPasswordSchema = z
+/** E-mail opcional: campo vazio vira undefined. */
+const optionalEmail = z
   .string()
-  .min(12, { error: "Use pelo menos 12 caracteres" })
-  .max(128, { error: "Use no máximo 128 caracteres" })
-  .regex(/[a-z]/, { error: "Inclua uma letra minúscula" })
-  .regex(/[A-Z]/, { error: "Inclua uma letra maiúscula" })
-  .regex(/[0-9]/, { error: "Inclua um número" });
+  .trim()
+  .transform((v) => (v === "" ? undefined : v))
+  .pipe(emailSchema.optional());
+
+export const usernameSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9._-]{2,32}$/, { error: "Use 2 a 32 letras minúsculas, números, ponto ou hífen" });
 
 export const fullNameSchema = z
   .string()
   .trim()
-  .min(2, { error: "Informe o nome completo" })
+  .min(2, { error: "Informe o nome" })
   .max(120);
 
-export const loginSchema = z.object({
-  email: emailSchema,
-  password: z.string().min(1, { error: "Informe a senha" }).max(128),
-});
+/** Mesma regra de src/lib/pin-crypto.ts (pinProblem). */
+export const pinSchema = z
+  .string()
+  .regex(/^\d{6}$/, { error: "O PIN deve ter exatamente 6 números" })
+  .refine((v) => !/^(\d)\1{5}$/.test(v), { error: "Evite repetir o mesmo número" })
+  .refine((v) => !["012345", "123456", "234567", "345678", "456789", "987654", "876543", "765432", "654321", "543210"].includes(v), {
+    error: "Evite sequências como 123456",
+  });
 
-const confirmation = {
-  password: newPasswordSchema,
+const confirmedPin = {
+  pin: pinSchema,
   confirm: z.string(),
 };
-const passwordsMatch = (v: { password: string; confirm: string }) => v.password === v.confirm;
-const mismatch = { error: "As senhas não conferem", path: ["confirm"] };
+const pinsMatch = (v: { pin: string; confirm: string }) => v.pin === v.confirm;
+const mismatch = { error: "Os PINs não conferem", path: ["confirm"] };
 
-export const setupSchema = z
+export const loginPinSchema = z.object({
+  username: usernameSchema,
+  pin: z.string().regex(/^\d{6}$/, { error: "Digite os 6 números do PIN" }),
+});
+
+export const activationSchema = z
   .object({
-    setupToken: z.string().min(20, { error: "Token de instalação inválido" }).max(200),
-    organizationName: z.string().trim().min(2).max(120),
-    fullName: fullNameSchema,
-    email: emailSchema,
-    ...confirmation,
+    username: usernameSchema,
+    code: z.string().trim().regex(/^\d{8}$/, { error: "O código de ativação tem 8 números" }),
+    email: optionalEmail,
+    ...confirmedPin,
   })
-  .refine(passwordsMatch, mismatch);
+  .refine(pinsMatch, mismatch);
+
+export const forgotPinSchema = z.object({
+  username: usernameSchema,
+  email: emailSchema,
+});
+
+export const newPinSchema = z.object(confirmedPin).refine(pinsMatch, mismatch);
 
 export const acceptInvitationSchema = z
   .object({
     token: z.string().regex(/^[A-Za-z0-9_-]{43}$/, { error: "Convite inválido" }),
-    fullName: fullNameSchema,
-    ...confirmation,
+    email: optionalEmail,
+    ...confirmedPin,
   })
-  .refine(passwordsMatch, mismatch);
-
-export const resetPasswordSchema = z.object(confirmation).refine(passwordsMatch, mismatch);
+  .refine(pinsMatch, mismatch);
 
 export const invitationSchema = z.object({
-  email: emailSchema,
-  role: z.enum(["master", "viewer"]),
+  fullName: fullNameSchema,
+  username: usernameSchema,
+  email: optionalEmail,
   clientIds: z.array(z.uuid()).max(500).default([]),
   projectIds: z.array(z.uuid()).max(500).default([]),
   expiresInDays: z.coerce.number().int().min(1).max(14).default(7),

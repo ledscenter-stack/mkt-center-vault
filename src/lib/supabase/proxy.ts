@@ -5,9 +5,7 @@ import { supabasePublicEnv } from "@/lib/env";
 /** Rotas acessíveis sem sessão. */
 const PUBLIC_PREFIXES = [
   "/login",
-  "/recuperar",
-  "/redefinir-senha",
-  "/primeiro-acesso",
+  "/redefinir-pin",
   "/convite",
   "/auth/",
   "/manifest.webmanifest",

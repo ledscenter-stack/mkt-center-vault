@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const ALLOWED_TYPES: EmailOtpType[] = ["recovery", "email_change"];
 
-/** Valida links de e-mail/recuperação (token_hash) e cria a sessão no servidor. */
+/** Valida links de recuperação (code PKCE ou token_hash) e cria a sessão no servidor. */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const tokenHash = searchParams.get("token_hash");
@@ -14,6 +14,17 @@ export async function GET(request: NextRequest) {
 
   const target = request.nextUrl.clone();
   target.search = "";
+
+  // Link do e-mail de recuperação (fluxo PKCE do Supabase): ?code=...
+  const code = searchParams.get("code");
+  if (code) {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) {
+      target.pathname = next;
+      return NextResponse.redirect(target);
+    }
+  }
 
   if (tokenHash && type && ALLOWED_TYPES.includes(type)) {
     const supabase = await createClient();

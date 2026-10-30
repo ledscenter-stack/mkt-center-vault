@@ -16,13 +16,13 @@ export default async function InvitationPage({ params }: PageProps<"/convite/[to
   const { data: invitation } = valid
     ? await createAdminClient()
         .from("invitations")
-        .select("email, role, expires_at, accepted_at, revoked_at, organizations(name)")
+        .select("full_name, username, role, expires_at, accepted_at, revoked_at, organizations(name)")
         .eq("token_hash", hashToken(token))
         .maybeSingle()
     : { data: null };
 
   if (
-    !invitation ||
+    !invitation?.username ||
     invitation.accepted_at ||
     invitation.revoked_at ||
     new Date(invitation.expires_at) < new Date()
@@ -49,12 +49,12 @@ export default async function InvitationPage({ params }: PageProps<"/convite/[to
   return (
     <>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">Você foi convidado</h1>
+        <h1 className="text-2xl font-bold">Olá, {invitation.full_name ?? invitation.username}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Acesso como <strong className="text-foreground">{roleLabel[role]}</strong> em {org}.
         </p>
       </div>
-      <AcceptForm token={token} email={invitation.email} />
+      <AcceptForm token={token} username={invitation.username} />
     </>
   );
 }

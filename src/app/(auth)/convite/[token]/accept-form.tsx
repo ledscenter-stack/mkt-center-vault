@@ -2,32 +2,30 @@
 
 import { useActionState } from "react";
 import { acceptInvitation } from "@/server/auth-actions";
-import { Field, FormMessage, PasswordField, SubmitButton } from "@/components/auth/form-fields";
+import { Field, FormMessage, SubmitButton } from "@/components/auth/form-fields";
+import { PinField } from "@/components/auth/pin-field";
 
-export function AcceptForm({ token, email }: { token: string; email: string }) {
+export function AcceptForm({ token, username }: { token: string; username: string }) {
   const [state, action] = useActionState(acceptInvitation, {});
   const e = state.fieldErrors ?? {};
 
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <form action={action} className="flex flex-col gap-5" noValidate>
       <input type="hidden" name="token" value={token} />
       <FormMessage ok={state.ok} message={state.message} />
-      <Field label="E-mail" name="emailDisplay" value={email} readOnly disabled />
-      <Field label="Seu nome completo" name="fullName" autoComplete="name" errors={e.fullName} />
-      <PasswordField
-        label="Crie sua senha de login"
-        name="password"
-        autoComplete="new-password"
-        hint="Mínimo de 12 caracteres, com maiúscula, minúscula e número."
-        errors={e.password}
+      <Field label="Seu usuário" name="usernameDisplay" value={username} readOnly disabled />
+      <PinField name="pin" label="Crie seu PIN de 6 números" errors={e.pin} />
+      <PinField name="confirm" label="Repita o PIN" errors={e.confirm} />
+      <Field
+        label="E-mail para recuperar o PIN (opcional)"
+        name="email"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        hint="Usado só se você esquecer o PIN."
+        errors={e.email}
       />
-      <PasswordField
-        label="Confirme a senha"
-        name="confirm"
-        autoComplete="new-password"
-        errors={e.confirm}
-      />
-      <SubmitButton>Criar minha conta</SubmitButton>
+      <SubmitButton>Criar meu acesso</SubmitButton>
     </form>
   );
 }
