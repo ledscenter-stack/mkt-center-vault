@@ -9,10 +9,11 @@ export function ModulePending({ href, summary }: { href: string; summary: string
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold sm:text-[28px]">{item?.title}</h1>
+        {/* No celular o título já está no cabeçalho do app */}
+        <h1 className="sr-only text-[28px] font-bold md:not-sr-only">{item?.title}</h1>
         <p className="text-sm text-muted-foreground">{summary}</p>
       </div>
-      <div className="flex min-h-72 flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center">
+      <div className="flex min-h-72 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed bg-card px-6 py-12 text-center">
         <div className="grid size-12 place-items-center rounded-xl bg-accent text-accent-foreground">
           <Icon className="size-6" />
         </div>

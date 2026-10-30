@@ -30,9 +30,16 @@ export const metadata: Metadata = {
   // Sistema privado: nunca deve ser indexado.
   robots: { index: false, follow: false, nocache: true },
   referrer: "no-referrer",
+  // Aberto pela tela inicial do iPhone, roda em tela cheia como app.
+  appleWebApp: { capable: true, title: "MKT Vault", statusBarStyle: "default" },
+  formatDetection: { telephone: false, email: false, address: false },
 };
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Usa a tela inteira (notch / barra de gestos); o layout respeita as safe areas.
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#F5F7FA" },
     { media: "(prefers-color-scheme: dark)", color: "#0A1220" },

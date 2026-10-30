@@ -162,6 +162,21 @@
   h1, h2, h3 {
     @apply font-heading tracking-tight;
   }
+  /* Sensação de app no celular: sem flash azul ao tocar e sem "puxar" a página inteira */
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
