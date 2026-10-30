@@ -46,12 +46,12 @@ O login não usa e-mail e senha. Cada pessoa toca no próprio nome e digita um *
   credencial + campo: cifra copiada para outro registro ou adulterada é recusada.
 - **Rotação:** acrescentar `,2:<nova chave>` em `VAULT_KEYS`; a maior cifra, as antigas
   continuam decifrando até a recifragem.
-- **Desbloqueio:** revelar/copiar exige o PIN de novo. O desbloqueio é um cookie `httpOnly`
-  assinado, preso ao usuário **e** à sessão de login, e expira após o tempo de
-  inatividade configurado (padrão 10 min). O mesmo contador de tentativas do login vale aqui.
+- **Ver/copiar senha (decisão da MKT, 30/10/2026):** não pede o PIN de novo; basta estar
+  logado (o login já exige o PIN). A senha some da tela após 20 s e cada visualização ou
+  cópia fica registrada no histórico.
 - **Autorização em camadas:** RLS (o visualizador só lê credenciais dos clientes/projetos
   liberados) + checagem no servidor + `log_vault_event` (recusa se não houver acesso).
-- **Auditoria:** desbloqueio, bloqueio, revelação, cópia de senha e de usuário.
+- **Auditoria:** revelação e cópia de senha e de usuário.
 - **Limite honesto:** o servidor do app consegue decifrar (é ele quem guarda a chave).
   Quem controlar a conta da Vercel tem acesso às senhas. Proteja essa conta com 2FA.
 

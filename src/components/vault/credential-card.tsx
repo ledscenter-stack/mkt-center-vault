@@ -21,7 +21,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useVault } from "@/components/vault/vault-provider";
 import { logUsernameCopy, revealSecret } from "@/server/vault-actions";
 import { deleteCredential } from "@/server/record-actions";
 import { GROUP_LABEL, type CategoryGroup } from "@/lib/categories";
@@ -70,7 +69,6 @@ export function CredentialCard({
   /** Para onde voltar depois de editar. */
   returnHref?: string;
 }) {
-  const vault = useVault();
   const [revealed, setRevealed] = useState<Partial<Record<Field, string>>>({});
   const [copied, setCopied] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -83,22 +81,14 @@ export function CredentialCard({
   const timers = useRef<number[]>([]);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  // Ao bloquear o cofre, tudo que estava visível some.
-  const visible = vault.unlocked ? revealed : {};
+  const visible = revealed;
 
   async function fetchSecret(field: Field, purpose: "reveal" | "copy") {
-    if (!(await vault.ensureUnlocked())) return null;
-    let result = await revealSecret(c.id, field, purpose);
-    if (!result.ok && result.locked) {
-      vault.markLocked();
-      if (!(await vault.ensureUnlocked())) return null;
-      result = await revealSecret(c.id, field, purpose);
-    }
+    const result = await revealSecret(c.id, field, purpose);
     if (!result.ok) {
       toast.error(result.message);
       return null;
     }
-    vault.touch();
     return result;
   }
 

@@ -4,8 +4,6 @@ import {
   decryptField,
   encryptField,
   keyIdOf,
-  signVaultUnlock,
-  verifyVaultUnlock,
   type FieldContext,
 } from "../../src/lib/vault-crypto";
 
@@ -85,30 +83,5 @@ describe("cifra dos segredos", () => {
 
   it("formato aceito pelo banco (check constraint das colunas *_ciphertext)", () => {
     expect(encryptField("x", ctx)).toMatch(/^v[0-9]+\.[0-9]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
-  });
-});
-
-describe("desbloqueio do cofre", () => {
-  const now = 1_800_000_000_000;
-  let token = "";
-  beforeEach(() => {
-    token = signVaultUnlock("user-a", "sessao-1", now + 60_000);
-  });
-
-  it("vale para o mesmo usuário e sessão até expirar", () => {
-    expect(verifyVaultUnlock(token, "user-a", "sessao-1", now)).toBe(now + 60_000);
-    expect(verifyVaultUnlock(token, "user-a", "sessao-1", now + 60_001)).toBeNull();
-  });
-
-  it("não vale para outro usuário nem outra sessão", () => {
-    expect(verifyVaultUnlock(token, "user-b", "sessao-1", now)).toBeNull();
-    expect(verifyVaultUnlock(token, "user-a", "sessao-2", now)).toBeNull();
-  });
-
-  it("não aceita validade forjada", () => {
-    const forged = token.replace(String(now + 60_000), String(now + 9_999_999));
-    expect(verifyVaultUnlock(forged, "user-a", "sessao-1", now)).toBeNull();
-    expect(verifyVaultUnlock(undefined, "user-a", "sessao-1", now)).toBeNull();
-    expect(verifyVaultUnlock("lixo", "user-a", "sessao-1", now)).toBeNull();
   });
 });

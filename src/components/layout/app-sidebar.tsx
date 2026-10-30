@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import type { Role } from "@/config/navigation";
-import { VaultStatus } from "@/components/vault/vault-status";
 
 export function SidebarContent({
   role,
@@ -20,9 +19,6 @@ export function SidebarContent({
       </div>
       <div className="flex-1 overflow-y-auto px-3 py-4">
         <SidebarNav role={role} onNavigate={onNavigate} />
-      </div>
-      <div className="border-t border-sidebar-border p-4">
-        <VaultStatus />
       </div>
     </div>
   );

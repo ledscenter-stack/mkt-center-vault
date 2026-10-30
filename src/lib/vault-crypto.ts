@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 /**
  * Cifra dos segredos das credenciais (senha, código de recuperação, observações).
@@ -61,37 +61,3 @@ export function decryptField(token: string, ctx: FieldContext): string {
 
 /** Id da chave usada por um texto cifrado (para saber o que precisa ser recifrado na rotação). */
 export const keyIdOf = (token: string) => Number(token.split(".")[1]);
-
-// ---------------------------------------------------------------------------
-// Desbloqueio do cofre: cookie assinado, ligado ao usuário E à sessão de login,
-// com validade curta (bloqueio automático). Sair ou trocar de sessão invalida.
-// ---------------------------------------------------------------------------
-
-function unlockMac(payload: string) {
-  const pepper = process.env.AUTH_PEPPER;
-  if (!pepper) throw new Error("AUTH_PEPPER ausente");
-  return createHmac("sha256", pepper).update(`vault-unlock:${payload}`).digest("base64url");
-}
-
-export function signVaultUnlock(userId: string, sessionId: string, expiresAt: number) {
-  const payload = `${userId}.${sessionId}.${expiresAt}`;
-  return `${payload}.${unlockMac(payload)}`;
-}
-
-export function verifyVaultUnlock(
-  token: string | undefined,
-  userId: string,
-  sessionId: string,
-  now = Date.now()
-): number | null {
-  if (!token) return null;
-  const parts = token.split(".");
-  if (parts.length !== 4) return null;
-  const [uid, sid, exp, mac] = parts;
-  const expected = unlockMac(`${uid}.${sid}.${exp}`);
-  const ok =
-    mac.length === expected.length && timingSafeEqual(Buffer.from(mac), Buffer.from(expected));
-  if (!ok || uid !== userId || sid !== sessionId) return null;
-  const expiresAt = Number(exp);
-  return expiresAt > now ? expiresAt : null;
-}

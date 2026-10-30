@@ -120,6 +120,19 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
       {meta.groups && (
         <section className="flex flex-col gap-3">
           <PasswordPolicyNotice compact />
+          {project.notes?.[tab]?.map((note) => (
+            <div
+              key={note.title}
+              role="note"
+              className="flex items-start gap-3 rounded-2xl border border-primary/20 bg-accent px-4 py-3 text-accent-foreground"
+            >
+              <Info className="mt-0.5 size-5 shrink-0" />
+              <div className="text-sm">
+                <p className="font-semibold">{note.title}</p>
+                <p className="mt-0.5 text-foreground/80">{note.text}</p>
+              </div>
+            </div>
+          ))}
           {isMaster && (
             <Button asChild className="h-12 w-full text-base sm:w-fit">
               <Link

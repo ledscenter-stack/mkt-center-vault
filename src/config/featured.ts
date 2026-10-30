@@ -15,6 +15,8 @@ export type Project = {
   icon: LucideIcon;
   /** Abas principais na ordem em que aparecem (a primeira abre por padrão). */
   tabs: ProjectTab[];
+  /** Avisos fixos por aba (ex.: contas que não têm senha). */
+  notes?: Partial<Record<ProjectTab, { title: string; text: string }[]>>;
 };
 
 export const PROJECTS: Project[] = [
@@ -26,6 +28,14 @@ export const PROJECTS: Project[] = [
     subtitle: "Site e redes sociais da rádio",
     icon: Radio,
     tabs: ["redes", "site", "midia", "outros", "info"],
+    notes: {
+      redes: [
+        {
+          title: "Facebook: não tem senha",
+          text: "É uma página. O acesso é feito diretamente pelo Facebook pessoal de cada gestor.",
+        },
+      ],
+    },
   },
   {
     slug: "roberto",
