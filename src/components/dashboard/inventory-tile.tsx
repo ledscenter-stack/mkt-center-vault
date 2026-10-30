@@ -16,7 +16,7 @@ export function InventoryTile({
   return (
     <Link
       href={href}
-      className="flex flex-col items-center gap-1.5 rounded-2xl bg-card px-1 py-3 text-center ring-1 ring-foreground/[0.06] transition active:scale-[0.97] md:items-start md:px-4 md:py-3.5 md:text-left md:hover:shadow-[0_6px_24px_-12px_rgb(16_29_50/0.25)]"
+      className="flex flex-col items-center gap-1.5 rounded-2xl bg-card px-1 py-3 text-center ring-1 ring-foreground/[0.06] transition active:scale-[0.97] md:items-start md:px-4 md:py-3.5 md:text-left md:hover:shadow-[0_6px_24px_-12px_rgb(24_24_27/0.25)]"
     >
       <span className="grid size-9 place-items-center rounded-xl bg-accent text-accent-foreground">
         <Icon className="size-[18px]" />

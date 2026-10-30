@@ -14,7 +14,7 @@ export function SidebarContent({
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="flex h-16 items-center px-5">
-        <Link href="/dashboard" onClick={onNavigate} aria-label="MKT CENTER VAULT — início">
+        <Link href="/dashboard" onClick={onNavigate} aria-label="Segurança Web MKTCenter — início">
           <Logo />
         </Link>
       </div>

@@ -9,8 +9,8 @@ const PUBLIC_PREFIXES = [
   "/convite",
   "/auth/",
   "/manifest.webmanifest",
-  "/icon",
-  "/apple-icon",
+  "/icons",
+  "/brand",
 ];
 
 const isPublic = (pathname: string) =>

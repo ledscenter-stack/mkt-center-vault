@@ -26,7 +26,7 @@ export function InviteForm({
           <FormMessage ok message={state.message} />
           <CopyLink
             link={state.data.link}
-            shareText="Seu convite para o MKT CENTER VAULT (uso único):"
+            shareText="Seu convite para o Segurança Web MKTCenter (uso único):"
           />
         </>
       ) : (

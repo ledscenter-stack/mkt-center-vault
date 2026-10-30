@@ -29,7 +29,7 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "flex items-start justify-between gap-3 rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.06] transition-shadow hover:shadow-[0_6px_24px_-12px_rgb(16_29_50/0.25)]",
+        "flex items-start justify-between gap-3 rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.06] transition-shadow hover:shadow-[0_6px_24px_-12px_rgb(24_24_27/0.25)]",
         className
       )}
     >

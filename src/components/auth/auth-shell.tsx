@@ -2,8 +2,8 @@ import { KeyRound, ShieldCheck, UsersRound } from "lucide-react";
 import { Logo, LogoMark } from "@/components/brand/logo";
 
 const points = [
-  { icon: ShieldCheck, text: "Senhas cifradas no seu dispositivo antes de chegar ao servidor" },
-  { icon: UsersRound, text: "Três administradores mestres e visualizadores com acesso por cliente" },
+  { icon: ShieldCheck, text: "Senhas dos clientes cifradas, com a chave guardada fora do banco de dados" },
+  { icon: UsersRound, text: "Entrada com PIN e cofre que se bloqueia sozinho" },
   { icon: KeyRound, text: "Cada acesso a senha registrado na auditoria" },
 ];
 
@@ -18,7 +18,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
         <Logo />
         <div className="relative max-w-md">
           <h1 className="font-heading text-4xl leading-tight font-extrabold text-white">
-            O cofre da MKT Center para tudo o que move os seus clientes.
+            Segurança Web MKTCenter: os acessos dos seus clientes, protegidos em um só lugar.
           </h1>
           <ul className="mt-8 flex flex-col gap-4">
             {points.map(({ icon: Icon, text }) => (
@@ -32,16 +32,19 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           </ul>
         </div>
         <p className="relative text-xs text-sidebar-muted">
-          Uso exclusivo da MKT Center Marketing Digital.
+          Uso exclusivo da MKT Marketing Digital.
         </p>
       </aside>
 
       <main className="flex flex-col px-5 pt-[calc(env(safe-area-inset-top)+2.5rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)] sm:px-10 lg:justify-center lg:py-12">
         <div className="mx-auto flex w-full max-w-sm flex-col">
           <div className="mb-8 flex flex-col items-center gap-3 text-center lg:hidden">
-            <LogoMark className="size-14 rounded-2xl" />
-            <div className="font-heading text-sm font-extrabold tracking-[0.14em]">
-              MKT CENTER <span className="text-primary">VAULT</span>
+            <LogoMark className="size-24 drop-shadow-lg" />
+            <div className="leading-tight">
+              <div className="font-heading text-lg font-extrabold">MKTCenter</div>
+              <div className="text-[11px] font-semibold tracking-[0.28em] text-muted-foreground uppercase">
+                Segurança Web
+              </div>
             </div>
           </div>
           {children}

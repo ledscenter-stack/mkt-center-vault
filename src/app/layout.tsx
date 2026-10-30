@@ -21,17 +21,17 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   title: {
-    default: "MKT CENTER VAULT",
-    template: "%s · MKT CENTER VAULT",
+    default: "Segurança Web MKTCenter",
+    template: "%s · Segurança Web MKTCenter",
   },
   description:
-    "Cofre privado da MKT Center Marketing Digital para clientes, credenciais, projetos e pagamentos.",
-  applicationName: "MKT CENTER VAULT",
+    "Segurança Web MKTCenter: acessos, clientes, projetos e pagamentos da MKT Marketing Digital.",
+  applicationName: "Segurança Web MKTCenter",
   // Sistema privado: nunca deve ser indexado.
   robots: { index: false, follow: false, nocache: true },
   referrer: "no-referrer",
   // Aberto pela tela inicial do iPhone, roda em tela cheia como app.
-  appleWebApp: { capable: true, title: "MKT Vault", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Segurança MKT", statusBarStyle: "default" },
   formatDetection: { telephone: false, email: false, address: false },
 };
 
@@ -41,8 +41,8 @@ export const viewport: Viewport = {
   // Usa a tela inteira (notch / barra de gestos); o layout respeita as safe areas.
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F5F7FA" },
-    { media: "(prefers-color-scheme: dark)", color: "#0A1220" },
+    { media: "(prefers-color-scheme: light)", color: "#F5F5F6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E0E10" },
   ],
 };
 

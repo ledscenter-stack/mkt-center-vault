@@ -58,92 +58,92 @@
 }
 
 /*
- * Identidade MKT CENTER VAULT
- * Azul principal #1268C5 · Azul escuro #101D32 · Fundo #F5F7FA
+ * Identidade Segurança Web MKTCenter — cores da logo MKT Marketing Digital
+ * Laranja #F57001 (logo) · Laranja de ação #E25C00 · Grafite #18181B
  */
 :root {
-  --brand-navy: #101d32;
-  --background: #f5f7fa;
-  --foreground: #101d32;
+  --brand-navy: #18181b;
+  --background: #f5f5f6;
+  --foreground: #1c1c1f;
   --card: #ffffff;
-  --card-foreground: #101d32;
+  --card-foreground: #1c1c1f;
   --popover: #ffffff;
-  --popover-foreground: #101d32;
-  --primary: #1268c5;
+  --popover-foreground: #1c1c1f;
+  --primary: #e25c00;
   --primary-foreground: #ffffff;
-  --secondary: #e9eef5;
-  --secondary-foreground: #101d32;
-  --muted: #eef2f7;
-  --muted-foreground: #5b6b82;
-  --accent: #e7f0fb;
-  --accent-foreground: #0d4f97;
+  --secondary: #ededef;
+  --secondary-foreground: #1c1c1f;
+  --muted: #efeff1;
+  --muted-foreground: #62626b;
+  --accent: #fff1e6;
+  --accent-foreground: #a84300;
   --destructive: #d23b3b;
-  --border: #e3e8ef;
-  --input: #d9e0ea;
-  --ring: #1268c5;
+  --border: #e4e4e7;
+  --input: #d8d8dd;
+  --ring: #e25c00;
   --success: #138a52;
   --success-soft: #e4f5ec;
   --warning: #b7791f;
   --warning-soft: #fdf3dc;
   --danger: #d23b3b;
   --danger-soft: #fbe7e7;
-  --chart-1: #1268c5;
-  --chart-2: #5aa0e6;
-  --chart-3: #101d32;
-  --chart-4: #8aa4c4;
-  --chart-5: #c7d6ea;
+  --chart-1: #e25c00;
+  --chart-2: #f59a4c;
+  --chart-3: #2b2b30;
+  --chart-4: #8a8a93;
+  --chart-5: #f8c9a0;
   --radius: 0.75rem;
-  --sidebar: #101d32;
-  --sidebar-foreground: #e6ecf4;
-  --sidebar-muted: #8193ad;
-  --sidebar-primary: #1268c5;
+  --sidebar: #18181b;
+  --sidebar-foreground: #ececee;
+  --sidebar-muted: #8a8a93;
+  --sidebar-primary: #f57001;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #1a2a44;
+  --sidebar-accent: #26262a;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1d2d47;
-  --sidebar-ring: #1268c5;
+  --sidebar-border: #2a2a2f;
+  --sidebar-ring: #f57001;
 }
 
 .dark {
-  --brand-navy: #101d32;
-  --background: #0a1220;
-  --foreground: #e6ecf4;
-  --card: #111c2e;
-  --card-foreground: #e6ecf4;
-  --popover: #111c2e;
-  --popover-foreground: #e6ecf4;
-  --primary: #3a8ae0;
-  --primary-foreground: #ffffff;
-  --secondary: #18263c;
-  --secondary-foreground: #e6ecf4;
-  --muted: #18263c;
-  --muted-foreground: #8ea0b9;
-  --accent: #152a47;
-  --accent-foreground: #9cc6f3;
+  --brand-navy: #18181b;
+  --background: #0e0e10;
+  --foreground: #ececee;
+  --card: #18181b;
+  --card-foreground: #ececee;
+  --popover: #18181b;
+  --popover-foreground: #ececee;
+  --primary: #ff7a1a;
+  --primary-foreground: #1a0d00;
+  --secondary: #232327;
+  --secondary-foreground: #ececee;
+  --muted: #232327;
+  --muted-foreground: #9a9aa3;
+  --accent: #2e1d10;
+  --accent-foreground: #ffb27a;
   --destructive: #ef6363;
-  --border: #1f2e46;
-  --input: #263753;
-  --ring: #3a8ae0;
+  --border: #2a2a2f;
+  --input: #34343a;
+  --ring: #ff7a1a;
   --success: #3cc287;
   --success-soft: #0f2f22;
   --warning: #e5b24e;
   --warning-soft: #33280f;
   --danger: #ef6363;
   --danger-soft: #3a1618;
-  --chart-1: #3a8ae0;
-  --chart-2: #7bb5ef;
-  --chart-3: #c7d6ea;
-  --chart-4: #5b7394;
-  --chart-5: #2b4061;
-  --sidebar: #070d18;
-  --sidebar-foreground: #e6ecf4;
-  --sidebar-muted: #6f819b;
-  --sidebar-primary: #3a8ae0;
+  --chart-1: #ff7a1a;
+  --chart-2: #ffad6b;
+  --chart-3: #d4d4d8;
+  --chart-4: #6b6b73;
+  --chart-5: #5a3416;
+  --sidebar: #0a0a0b;
+  --sidebar-foreground: #ececee;
+  --sidebar-muted: #7a7a83;
+  --sidebar-primary: #ff7a1a;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #121e33;
+  --sidebar-accent: #1c1c20;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #142037;
-  --sidebar-ring: #3a8ae0;
+  --sidebar-border: #1f1f23;
+  --sidebar-ring: #ff7a1a;
 }
 
 @layer base {
