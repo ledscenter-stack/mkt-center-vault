@@ -51,7 +51,10 @@ export async function FeaturedProjects() {
                 // eslint-disable-next-line @next/next/no-img-element -- link temporário do storage
                 <img src={p.logo} alt="" className="size-14 shrink-0 rounded-2xl bg-muted object-contain p-1" />
               ) : (
-                <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
+                <span
+                  className="grid size-14 shrink-0 place-items-center rounded-2xl"
+                  style={{ background: p.theme.primary, color: p.theme.primaryForeground }}
+                >
                   <Icon className="size-7" />
                 </span>
               )}
@@ -71,7 +74,7 @@ export async function FeaturedProjects() {
                     href={`/projetos/${p.slug}?aba=${s.tab}`}
                     className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl bg-muted/70 px-1 py-3 text-center text-sm font-semibold transition active:scale-95 hover:bg-accent hover:text-accent-foreground"
                   >
-                    <ShortcutIcon className="size-6 text-primary" />
+                    <ShortcutIcon className="size-6" style={{ color: p.theme.primary }} />
                     {s.label}
                     {n !== undefined && (
                       <span className="text-[11px] font-normal text-muted-foreground">
