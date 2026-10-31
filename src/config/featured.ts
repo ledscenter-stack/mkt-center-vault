@@ -36,7 +36,7 @@ export const PROJECTS: Project[] = [
         },
         {
           title: "YouTube: entra pela conta do Gmail oficial",
-          text: "Canal @rdioconexaocatolicaoficial. Faça login com radioconexaocatolicaoficial@gmail.com (a senha está em “Acessos ao Gmail”).",
+          text: "Canal @radioconexaocatolicaofical. Faça login com radioconexaocatolicaoficial@gmail.com (a senha está em “Acessos ao Gmail”).",
         },
       ],
       site: [
