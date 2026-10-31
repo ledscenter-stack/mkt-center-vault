@@ -34,6 +34,16 @@ export const PROJECTS: Project[] = [
           title: "Facebook: não tem senha",
           text: "É uma página. O acesso é feito diretamente pelo Facebook pessoal de cada gestor.",
         },
+        {
+          title: "YouTube: entra pela conta do Gmail oficial",
+          text: "Canal @rdioconexaocatolicaoficial. Faça login com radioconexaocatolicaoficial@gmail.com (a senha está em “Acessos ao Gmail”).",
+        },
+      ],
+      site: [
+        {
+          title: "Hostinger pede código de verificação em duas etapas",
+          text: "Ao entrar na Hostinger, ela envia um código. Peça o código ao Edigar.",
+        },
       ],
     },
   },
