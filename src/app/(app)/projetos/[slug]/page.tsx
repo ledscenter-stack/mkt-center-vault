@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Clock, FolderOpen, Globe, ImageIcon, Info, KeyRound, Pencil, Plus, Share2 } from "lucide-react";
+import { Clock, FolderOpen, Globe, ImageIcon, Info, KeyRound, Mail, Pencil, Plus, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/dashboard/panel";
 import { CredentialCard } from "@/components/vault/credential-card";
@@ -29,7 +29,7 @@ const TAB_META: Record<ProjectTab, { label: string; icon: typeof Globe; groups?:
     help: "Painel do site, hospedagem, domínio e afins.",
   },
   midia: { label: "Mídia kit", icon: ImageIcon, help: "Logos, mascotes, posts, vídeos e artes." },
-  outros: { label: "Outros acessos", icon: FolderOpen, groups: TAB_GROUPS.outros, help: "Demais sistemas e aplicativos." },
+  outros: { label: "Acessos ao Gmail", icon: Mail, groups: TAB_GROUPS.outros, help: "Contas de e-mail (Gmail) do projeto." },
   info: { label: "Informações", icon: Info },
   historico: { label: "Histórico", icon: Clock },
 };
