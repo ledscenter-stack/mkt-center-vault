@@ -10,7 +10,7 @@ import { MediaKit } from "@/components/media/media-kit";
 import { projectBySlug, TAB_GROUPS, type ProjectTab } from "@/config/featured";
 import { createClient } from "@/lib/supabase/server";
 import { listCredentials, type ClientRow, type CredentialRow } from "@/server/queries";
-import { listMediaKit } from "@/server/media-kit";
+import { firstLogoUrl, listMediaKit } from "@/server/media-kit";
 import { requireSession } from "@/server/session";
 import type { CategoryGroup } from "@/lib/categories";
 import { cn } from "@/lib/utils";
@@ -78,13 +78,19 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
   const credentials = meta.groups || tab === "historico" ? await listCredentials({ clientId: client.id }) : [];
   const shown = meta.groups ? credentials.filter((c) => meta.groups!.includes(c.category_group)) : [];
   const Icon = project.icon;
+  const logo = await firstLogoUrl(client.id);
 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-3">
-        <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
-          <Icon className="size-7" />
-        </span>
+        {logo ? (
+          // eslint-disable-next-line @next/next/no-img-element -- link temporário do storage
+          <img src={logo} alt={`Logo ${project.title}`} className="size-16 shrink-0 rounded-2xl bg-card object-contain p-1 ring-1 ring-foreground/[0.06]" />
+        ) : (
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
+            <Icon className="size-7" />
+          </span>
+        )}
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-bold">{project.title}</h1>
           <p className="truncate text-sm text-muted-foreground">{project.subtitle}</p>

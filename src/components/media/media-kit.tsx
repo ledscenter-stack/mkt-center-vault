@@ -55,9 +55,24 @@ export function MediaKit({ clientId, items, canEdit }: { clientId: string; items
   }
 
   const grouped = MEDIA_CATEGORIES.map((c) => ({ ...c, files: items.filter((i) => i.category === c.id) }));
+  const fullKit = items.find((i) => i.category === "documentos" && i.name.toLowerCase().endsWith(".zip"));
 
   return (
     <div className="flex flex-col gap-5">
+      {fullKit?.downloadUrl && (
+        <a
+          href={fullKit.downloadUrl}
+          className="flex items-center gap-3 rounded-2xl bg-primary px-4 py-4 text-primary-foreground shadow-sm transition active:scale-[0.99] hover:bg-primary/90"
+        >
+          <Download className="size-6 shrink-0" />
+          <span className="min-w-0">
+            <span className="block text-base font-bold">Baixar mídia kit completo</span>
+            <span className="block truncate text-xs opacity-90">
+              Todos os arquivos em um ZIP · {formatSize(fullKit.size)}
+            </span>
+          </span>
+        </a>
+      )}
       {canEdit && (
         <section className="flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.06]">
           <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
