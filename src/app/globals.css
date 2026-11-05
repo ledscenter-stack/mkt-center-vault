@@ -69,7 +69,8 @@
   --card-foreground: #1c1c1f;
   --popover: #ffffff;
   --popover-foreground: #1c1c1f;
-  --primary: #e25c00;
+  /* Laranja de ação um pouco mais escuro que o da logo: contraste ≥ 4,5:1 com texto branco (WCAG AA) */
+  --primary: #b54800;
   --primary-foreground: #ffffff;
   --secondary: #ededef;
   --secondary-foreground: #1c1c1f;
@@ -77,15 +78,15 @@
   --muted-foreground: #62626b;
   --accent: #fff1e6;
   --accent-foreground: #a84300;
-  --destructive: #d23b3b;
+  --destructive: #b42323;
   --border: #e4e4e7;
   --input: #d8d8dd;
-  --ring: #e25c00;
-  --success: #138a52;
+  --ring: #b54800;
+  --success: #0f7a48;
   --success-soft: #e4f5ec;
-  --warning: #b7791f;
+  --warning: #8a5a00;
   --warning-soft: #fdf3dc;
-  --danger: #d23b3b;
+  --danger: #b42323;
   --danger-soft: #fbe7e7;
   --chart-1: #e25c00;
   --chart-2: #f59a4c;
@@ -179,9 +180,74 @@
   }
 }
 
+/* ------------------------------------------------------------------ Acessibilidade
+ * Preferências do botão "Acessibilidade" (atributos no <html>, ver src/lib/a11y.ts).
+ */
+
+/* Foco sempre visível e forte para quem navega pelo teclado ou leitor de tela */
+:focus-visible {
+  outline: 3px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+aside :focus-visible {
+  outline-color: var(--sidebar-ring) !important;
+}
+
+/* Tamanho do texto: tudo em rem cresce junto */
+html[data-texto="grande"] {
+  font-size: 112.5%;
+}
+html[data-texto="maior"] {
+  font-size: 125%;
+}
+
+/* Menos movimento: pedido no aparelho ou no botão Acessibilidade */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
+}
+html[data-movimento="reduzido"] *,
+html[data-movimento="reduzido"] *::before,
+html[data-movimento="reduzido"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Alto contraste: textos mais escuros, bordas fortes e contornos visíveis nos cartões */
+html[data-contraste="alto"] {
+  --background: #ffffff;
+  --foreground: #000000;
+  --card-foreground: #000000;
+  --popover-foreground: #000000;
+  --muted: #ededf0;
+  --muted-foreground: #303036;
+  --border: #6b6b73;
+  --input: #4a4a52;
+  --secondary-foreground: #000000;
+}
+html.dark[data-contraste="alto"] {
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #0d0d0f;
+  --card-foreground: #ffffff;
+  --popover: #0d0d0f;
+  --popover-foreground: #ffffff;
+  --muted: #1c1c20;
+  --muted-foreground: #e4e4e7;
+  --border: #9a9aa3;
+  --input: #b4b4bb;
+  --secondary-foreground: #ffffff;
+}
+html[data-contraste="alto"] [class*="ring-foreground/"] {
+  --tw-ring-color: var(--border) !important;
+}
+html[data-contraste="alto"] main a:not([data-slot]):not([class*="rounded"]) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

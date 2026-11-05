@@ -8,5 +8,5 @@ export function PageTitle() {
   const pathname = usePathname();
   const title = findNavItem(pathname)?.title ?? "Segurança Web";
 
-  return <span className="truncate font-heading text-[17px] font-bold">{title}</span>;
+  return <span className="truncate font-heading text-[1.0625rem] font-bold">{title}</span>;
 }

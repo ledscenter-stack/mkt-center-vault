@@ -21,7 +21,13 @@ export function Providers({
     >
       <TooltipProvider delayDuration={300}>
         {children}
-        <Toaster position="top-right" richColors closeButton />
+        <Toaster
+          position="top-right"
+          richColors
+          closeButton
+          duration={6000}
+          containerAriaLabel="Avisos"
+        />
       </TooltipProvider>
     </ThemeProvider>
   );

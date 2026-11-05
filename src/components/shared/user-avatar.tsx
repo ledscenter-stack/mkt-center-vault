@@ -19,7 +19,7 @@ export function UserAvatar({
     return (
       <Image
         src={src}
-        alt={name}
+        alt=""
         width={128}
         height={128}
         className={cn("size-11 shrink-0 rounded-full object-cover ring-2 ring-primary/70", className)}
@@ -28,6 +28,7 @@ export function UserAvatar({
   }
   return (
     <span
+      aria-hidden
       className={cn(
         "grid size-11 shrink-0 place-items-center rounded-full text-base font-bold",
         highlight ? "bg-primary text-primary-foreground" : "bg-muted",

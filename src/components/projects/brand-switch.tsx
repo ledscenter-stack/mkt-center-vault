@@ -36,8 +36,8 @@ export function BrandLogo() {
     <div className="flex items-center gap-2.5">
       <ProjectMark className="size-10" />
       <div className="min-w-0 leading-none">
-        <div className="truncate font-heading text-[15px] font-extrabold">{project.short}</div>
-        <div className="mt-1 truncate text-[10px] font-semibold tracking-[0.2em] text-sidebar-muted uppercase">
+        <div className="truncate font-heading text-[0.9375rem] font-extrabold">{project.short}</div>
+        <div className="mt-1 truncate text-[0.625rem] font-semibold tracking-[0.2em] text-sidebar-muted uppercase">
           {project.title === project.short ? "Projeto" : project.title}
         </div>
       </div>

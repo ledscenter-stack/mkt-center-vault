@@ -237,7 +237,7 @@ function InfoItem({ label, value, href, wide }: { label: string; value: string |
       <dd className="mt-0.5 text-base break-words whitespace-pre-line">
         {value ? (
           href ? (
-            <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="text-primary hover:underline">
+            <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="text-primary underline underline-offset-4">
               {value}
             </a>
           ) : (

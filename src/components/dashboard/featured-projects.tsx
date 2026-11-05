@@ -77,7 +77,7 @@ export async function FeaturedProjects() {
                     <ShortcutIcon className="size-6" style={{ color: p.theme.primary }} />
                     {s.label}
                     {n !== undefined && (
-                      <span className="text-[11px] font-normal text-muted-foreground">
+                      <span className="text-[0.6875rem] font-normal text-muted-foreground">
                         {n === 1 ? "1 acesso" : `${n} acessos`}
                       </span>
                     )}

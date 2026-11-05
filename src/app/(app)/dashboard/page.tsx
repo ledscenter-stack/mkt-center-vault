@@ -22,7 +22,7 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-2xl font-bold sm:text-[28px]">Olá, {firstName}!</h1>
+        <h1 className="text-2xl font-bold sm:text-[1.75rem]">Olá, {firstName}!</h1>
         <p className="mt-1 text-base text-muted-foreground">Escolha um projeto para ver os acessos e o mídia kit.</p>
       </div>
       <PasswordPolicyNotice />

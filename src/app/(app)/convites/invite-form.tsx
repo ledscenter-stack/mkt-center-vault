@@ -19,7 +19,7 @@ export function InviteForm({
 
   return (
     <section className="flex flex-col gap-4 rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.06] md:p-5">
-      <h2 className="text-[15px] font-semibold">Novo convite</h2>
+      <h2 className="text-[0.9375rem] font-semibold">Novo convite</h2>
 
       {state.ok && state.data?.link ? (
         <>

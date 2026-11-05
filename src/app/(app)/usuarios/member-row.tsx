@@ -52,12 +52,12 @@ export function MemberRow({ member }: { member: MemberView }) {
             @{member.username}
           </div>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
-            <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-medium text-accent-foreground">
+            <span className="rounded-full bg-accent px-2 py-0.5 text-[0.6875rem] font-medium text-accent-foreground">
               {member.role === "master" ? "Mestre" : "Visualizador"}
             </span>
             <span
               className={cn(
-                "rounded-full px-2 py-0.5 text-[11px] font-medium",
+                "rounded-full px-2 py-0.5 text-[0.6875rem] font-medium",
                 active ? "bg-success-soft text-success" : "bg-muted text-muted-foreground"
               )}
             >
@@ -65,7 +65,7 @@ export function MemberRow({ member }: { member: MemberView }) {
             </span>
             <span
               className={cn(
-                "rounded-full px-2 py-0.5 text-[11px] font-medium",
+                "rounded-full px-2 py-0.5 text-[0.6875rem] font-medium",
                 member.access === "active" && "bg-success-soft text-success",
                 member.access === "pending" && "bg-warning-soft text-warning",
                 member.access === "locked" && "bg-danger-soft text-danger"
@@ -73,7 +73,7 @@ export function MemberRow({ member }: { member: MemberView }) {
             >
               {member.access === "active" ? "PIN criado" : member.access === "pending" ? "Aguardando criar PIN" : "Bloqueado"}
             </span>
-            <span className="px-1 py-0.5 text-[11px] text-muted-foreground">
+            <span className="px-1 py-0.5 text-[0.6875rem] text-muted-foreground">
               Último acesso: {lastAccess(member.lastSignInAt)}
             </span>
           </div>

@@ -25,17 +25,20 @@ export function PinField({
   const [value, setValue] = useState("");
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex w-full flex-col items-center gap-2">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
-      <div className="relative">
+      <p id={`${id}-hint`} className="sr-only">
+        6 números. {value.length} de 6 digitados.
+      </p>
+      <div className="relative w-full max-w-[21rem] rounded-2xl has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-ring">
         <div className="flex gap-2 sm:gap-2.5" aria-hidden>
           {Array.from({ length: 6 }, (_, i) => (
             <span
               key={i}
               className={cn(
-                "grid size-11 place-items-center rounded-2xl border-2 bg-card transition-colors sm:size-12",
+                "grid aspect-square min-w-0 flex-1 place-items-center rounded-2xl border-2 bg-card transition-colors",
                 i < value.length ? "border-primary" : "border-border",
                 i === value.length && "border-primary/50",
                 errors?.length && "border-destructive"
@@ -56,6 +59,7 @@ export function PinField({
           autoFocus={autoFocus}
           value={value}
           aria-invalid={errors?.length ? true : undefined}
+          aria-describedby={errors?.length ? `${id}-error ${id}-hint` : `${id}-hint`}
           onChange={(e) => {
             const digits = e.target.value.replace(/\D/g, "").slice(0, 6);
             setValue(digits);
@@ -64,7 +68,11 @@ export function PinField({
           className="absolute inset-0 h-full w-full cursor-text opacity-0"
         />
       </div>
-      {errors?.length ? <p className="text-xs text-destructive">{errors[0]}</p> : null}
+      {errors?.length ? (
+        <p id={`${id}-error`} className="text-sm text-destructive">
+          {errors[0]}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -22,7 +22,7 @@ export function SidebarNav({
     <nav aria-label="Navegação principal" className="flex flex-col gap-6">
       {navigationFor(role).map((section) => (
         <div key={section.label}>
-          <div className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-sidebar-muted">
+          <div className="px-3 pb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-sidebar-muted">
             {section.label}
           </div>
           <ul className="flex flex-col gap-0.5">

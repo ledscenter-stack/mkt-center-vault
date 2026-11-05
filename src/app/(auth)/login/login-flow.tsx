@@ -91,9 +91,9 @@ export function LoginFlow({
         <button
           type="button"
           onClick={back}
-          className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+          className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="size-3.5" /> Não é você? Trocar usuário
+          <ArrowLeft className="size-4" /> Não é você? Trocar usuário
         </button>
       </div>
       {step.kind === "pin" ? <PinLogin user={step.user} /> : <CreatePin user={step.user} />}
@@ -157,6 +157,7 @@ function SupportContact({ className }: { className?: string }) {
         <span className="min-w-0 text-sm">
           <span className="block font-semibold">Esqueceu o PIN?</span>
           <span className="block text-muted-foreground">Fale com o suporte no WhatsApp: {SUPPORT.label}</span>
+          <span className="sr-only">(abre o WhatsApp em outra janela)</span>
         </span>
       </a>
     </div>

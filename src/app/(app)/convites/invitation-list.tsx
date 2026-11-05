@@ -37,7 +37,7 @@ export function InvitationList({ items }: { items: InvitationView[] }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-[15px] font-semibold">Convites enviados</h2>
+      <h2 className="text-[0.9375rem] font-semibold">Convites enviados</h2>
       {items.length === 0 ? (
         <EmptyState icon={Mail} title="Nenhum convite ainda" description="Os convites gerados aparecem aqui." />
       ) : (
@@ -54,7 +54,7 @@ export function InvitationList({ items }: { items: InvitationView[] }) {
                     {i.full_name ?? i.email} {i.username && <span className="text-muted-foreground">@{i.username}</span>}
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", s.cls)}>
+                    <span className={cn("rounded-full px-2 py-0.5 text-[0.6875rem] font-medium", s.cls)}>
                       {s.label}
                     </span>
                     <span>{i.role === "master" ? "Mestre" : "Visualizador"}</span>

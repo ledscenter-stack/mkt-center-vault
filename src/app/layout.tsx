@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Geist, Geist_Mono, Manrope } from "next/font/google";
 import { Providers } from "@/components/providers";
+import { A11Y_COOKIE, a11yAttributes, parseA11y } from "@/lib/a11y";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -49,11 +50,14 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Nonce gerado por requisição em src/proxy.ts (CSP).
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  // Tamanho do texto, alto contraste e menos movimento (escolhidos no botão Acessibilidade).
+  const a11y = parseA11y((await cookies()).get(A11Y_COOKIE)?.value);
 
   return (
     <html
       lang="pt-BR"
       suppressHydrationWarning
+      {...a11yAttributes(a11y)}
       className={`${geistSans.variable} ${geistMono.variable} ${manrope.variable} h-full antialiased`}
     >
       <body className="min-h-full">

@@ -119,6 +119,7 @@ export function CredentialCard({
     run(async () => {
       await navigator.clipboard.writeText(value);
       flash(key);
+      toast.success(key === "username" ? "Usuário copiado" : "E-mail copiado");
       if (key === "username") void logUsernameCopy(c.id);
     });
 
@@ -130,17 +131,17 @@ export function CredentialCard({
   return (
     <li className="min-w-0 rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.06]">
       <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
           <KeyRound className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="truncate font-semibold">{c.service_name}</span>
+            <h3 className="truncate font-sans text-base font-semibold tracking-normal">{c.service_name}</h3>
             {c.status === "inactive" && (
-              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">Inativa</span>
+              <span className="rounded-full bg-muted px-2 py-0.5 text-[0.6875rem] text-muted-foreground">Inativa</span>
             )}
             {c.stale && (
-              <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-medium text-warning">
+              <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[0.6875rem] font-medium text-warning">
                 Revisar senha
               </span>
             )}
@@ -270,7 +271,12 @@ function SecretRow({
   return (
     <Row label={label}>
       <span className={cn("min-w-0 flex-1 truncate font-mono", value === undefined && "tracking-[0.2em] text-muted-foreground")}>
-        {value ?? "••••••••"}
+        {value ?? (
+          <>
+            <span aria-hidden>••••••••</span>
+            <span className="sr-only">oculta</span>
+          </>
+        )}
       </span>
       <span className="flex shrink-0">
         <IconButton
@@ -303,6 +309,7 @@ function IconButton({
       <Button asChild variant="ghost" size="icon" className="size-10 shrink-0" aria-label={label} title={label}>
         <a href={asLink} target="_blank" rel="noopener noreferrer">
           <Icon className="size-4" />
+          <span className="sr-only">(abre em outra janela)</span>
         </a>
       </Button>
     );

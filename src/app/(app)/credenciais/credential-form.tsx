@@ -195,7 +195,8 @@ function SecretInput({
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
-          aria-label={visible ? "Ocultar" : "Mostrar"}
+          aria-label={visible ? `Ocultar ${label.toLowerCase()}` : `Mostrar ${label.toLowerCase()}`}
+          aria-pressed={visible}
           className="absolute top-[30px] right-1 grid size-10 place-items-center rounded-lg text-muted-foreground hover:text-foreground md:top-[27px] md:size-9"
         >
           {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -208,8 +209,8 @@ function SecretInput({
 
 function ClearCheckbox({ name, label }: { name: string; label: string }) {
   return (
-    <label className="flex items-center gap-2 text-xs text-muted-foreground">
-      <input type="checkbox" name={name} className="size-4" /> {label}
+    <label className="flex min-h-11 items-center gap-2 text-sm text-muted-foreground">
+      <input type="checkbox" name={name} className="size-5" /> {label}
     </label>
   );
 }

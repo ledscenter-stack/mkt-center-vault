@@ -81,8 +81,9 @@ export function MediaKit({ clientId, items, canEdit }: { clientId: string; items
                 key={c.id}
                 type="button"
                 onClick={() => setCategory(c.id)}
+                aria-pressed={category === c.id}
                 className={cn(
-                  "h-9 shrink-0 rounded-full px-3.5 text-sm font-medium ring-1 ring-foreground/[0.08]",
+                  "h-11 shrink-0 rounded-full px-3.5 text-sm font-medium ring-1 ring-foreground/[0.08]",
                   category === c.id ? "bg-primary text-primary-foreground ring-primary" : "bg-card hover:bg-accent"
                 )}
               >
@@ -90,6 +91,9 @@ export function MediaKit({ clientId, items, canEdit }: { clientId: string; items
               </button>
             ))}
           </div>
+          <p className="sr-only" role="status" aria-live="polite">
+            {uploading ? `Enviando ${uploading}` : ""}
+          </p>
           <button
             type="button"
             onClick={() => input.current?.click()}
@@ -154,7 +158,7 @@ export function MediaKit({ clientId, items, canEdit }: { clientId: string; items
           .filter((g) => g.files.length)
           .map((g) => (
             <section key={g.id} className="flex flex-col gap-2">
-              <h3 className="text-[15px] font-semibold">
+              <h3 className="text-[0.9375rem] font-semibold">
                 {g.label} <span className="text-muted-foreground">({g.files.length})</span>
               </h3>
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
@@ -166,10 +170,10 @@ export function MediaKit({ clientId, items, canEdit }: { clientId: string; items
                         <div className="truncate text-xs font-medium" title={f.name}>
                           {f.name}
                         </div>
-                        <div className="text-[11px] text-muted-foreground">{formatSize(f.size)}</div>
+                        <div className="text-[0.6875rem] text-muted-foreground">{formatSize(f.size)}</div>
                       </div>
                       {f.downloadUrl && (
-                        <Button asChild variant="ghost" size="icon" className="size-9" aria-label={`Baixar ${f.name}`}>
+                        <Button asChild variant="ghost" size="icon" className="size-11" aria-label={`Baixar ${f.name}`}>
                           <a href={f.downloadUrl}>
                             <Download className="size-4" />
                           </a>
@@ -179,7 +183,7 @@ export function MediaKit({ clientId, items, canEdit }: { clientId: string; items
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="size-9 text-destructive"
+                          className="size-11 text-destructive"
                           aria-label={`Apagar ${f.name}`}
                           disabled={pending}
                           onClick={() =>
@@ -216,7 +220,15 @@ function Preview({ item }: { item: MediaItem }) {
     );
   }
   if (item.viewUrl && item.mimetype.startsWith("video/")) {
-    return <video src={item.viewUrl} controls preload="metadata" className="aspect-square w-full bg-black object-contain" />;
+    return (
+      <video
+        src={item.viewUrl}
+        controls
+        preload="metadata"
+        aria-label={`Vídeo: ${item.name}`}
+        className="aspect-square w-full bg-black object-contain"
+      />
+    );
   }
   const Icon = item.mimetype.startsWith("video/") ? Film : FileText;
   return (
@@ -224,6 +236,7 @@ function Preview({ item }: { item: MediaItem }) {
       href={item.viewUrl ?? "#"}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label={`Abrir ${item.name} (em outra janela)`}
       className="grid aspect-square w-full place-items-center bg-muted text-muted-foreground"
     >
       <Icon className="size-10" />

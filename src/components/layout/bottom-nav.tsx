@@ -34,7 +34,7 @@ export function BottomNav({ role }: { role: Role }) {
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground transition-colors active:scale-95",
+                    "flex h-full flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium text-muted-foreground transition-colors active:scale-95",
                     active && "text-primary"
                   )}
                 >
@@ -52,8 +52,9 @@ export function BottomNav({ role }: { role: Role }) {
                 type="button"
                 onClick={() => setMoreOpen(true)}
                 aria-haspopup="dialog"
+                aria-expanded={moreOpen}
                 className={cn(
-                  "flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground active:scale-95",
+                  "flex h-full w-full flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium text-muted-foreground active:scale-95",
                   !inTabs && "text-primary"
                 )}
               >

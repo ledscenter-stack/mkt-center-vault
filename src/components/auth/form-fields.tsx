@@ -35,7 +35,7 @@ export function Field({
         {...props}
       />
       {errors?.length ? (
-        <p id={`${id}-error`} className="text-xs text-destructive">
+        <p id={`${id}-error`} className="text-sm text-destructive">
           {errors[0]}
         </p>
       ) : hint ? (
@@ -56,6 +56,7 @@ export function PasswordField(props: Omit<React.ComponentProps<typeof Field>, "t
         type="button"
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
+        aria-pressed={visible}
         className="absolute top-[30px] right-1 grid size-10 place-items-center rounded-lg text-muted-foreground hover:text-foreground md:top-[27px] md:size-9"
       >
         {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -97,6 +98,7 @@ export function TextareaField({
   ...props
 }: React.ComponentProps<"textarea"> & { label: string; name: string; errors?: string[]; hint?: string }) {
   const id = useId();
+  const describedBy = errors?.length ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
@@ -105,13 +107,18 @@ export function TextareaField({
         name={name}
         rows={3}
         aria-invalid={errors?.length ? true : undefined}
+        aria-describedby={describedBy}
         className="min-h-24 rounded-xl border border-input bg-transparent px-3 py-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm"
         {...props}
       />
       {errors?.length ? (
-        <p className="text-xs text-destructive">{errors[0]}</p>
+        <p id={`${id}-error`} className="text-sm text-destructive">
+          {errors[0]}
+        </p>
       ) : hint ? (
-        <p className="text-xs text-muted-foreground">{hint}</p>
+        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
       ) : null}
     </div>
   );
@@ -132,12 +139,17 @@ export function SelectField({
         id={id}
         name={name}
         aria-invalid={errors?.length ? true : undefined}
+        aria-describedby={errors?.length ? `${id}-error` : undefined}
         className="h-12 rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:h-11 md:text-sm"
         {...props}
       >
         {children}
       </select>
-      {errors?.length ? <p className="text-xs text-destructive">{errors[0]}</p> : null}
+      {errors?.length ? (
+        <p id={`${id}-error`} className="text-sm text-destructive">
+          {errors[0]}
+        </p>
+      ) : null}
     </div>
   );
 }

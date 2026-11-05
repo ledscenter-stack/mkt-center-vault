@@ -29,7 +29,7 @@ export function UserMenu({ session }: { session: Session }) {
           {session.username && (
             <span className="truncate text-xs font-normal text-muted-foreground">@{session.username}</span>
           )}
-          <span className="mt-1 text-[11px] font-medium text-primary">{roleLabel[session.role]}</span>
+          <span className="mt-1 text-[0.6875rem] font-medium text-primary">{roleLabel[session.role]}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <form action={signOut}>

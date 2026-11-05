@@ -24,8 +24,8 @@ export function Logo({ className, compact = false }: { className?: string; compa
       <LogoMark className="size-10" />
       {!compact && (
         <div className="leading-none">
-          <div className="font-heading text-[15px] font-extrabold tracking-wide">MKTCenter</div>
-          <div className="mt-1 text-[10px] font-semibold tracking-[0.28em] text-sidebar-muted uppercase">
+          <div className="font-heading text-[0.9375rem] font-extrabold tracking-wide">MKTCenter</div>
+          <div className="mt-1 text-[0.625rem] font-semibold tracking-[0.28em] text-sidebar-muted uppercase">
             Segurança Web
           </div>
         </div>
