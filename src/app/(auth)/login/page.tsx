@@ -16,17 +16,20 @@ const notices: Record<string, string> = {
 async function loadUsers(): Promise<LoginUser[]> {
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SECRET_KEY) return [];
   const admin = createAdminClient();
-  const { data: members } = await admin
+  const { data: members, error: membersError } = await admin
     .from("organization_members")
     .select("user_id, role")
     .eq("status", "active");
+  if (membersError) console.error("[login] falha ao listar organization_members:", membersError);
   const ids = (members ?? []).map((m) => m.user_id);
   if (ids.length === 0) return [];
 
-  const [{ data: profiles }, { data: pins }] = await Promise.all([
+  const [{ data: profiles, error: profilesError }, { data: pins, error: pinsError }] = await Promise.all([
     admin.from("profiles").select("id, full_name, username").in("id", ids).eq("status", "active"),
     admin.from("auth_pins").select("user_id, pin_hash").in("user_id", ids),
   ]);
+  if (profilesError) console.error("[login] falha ao listar profiles:", profilesError);
+  if (pinsError) console.error("[login] falha ao listar auth_pins:", pinsError);
   const role = new Map((members ?? []).map((m) => [m.user_id, m.role]));
   const hasPin = new Map((pins ?? []).map((p) => [p.user_id, Boolean(p.pin_hash)]));
 
