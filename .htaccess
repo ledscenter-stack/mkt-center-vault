@@ -1,0 +1,31 @@
+# Segurança Web MKTCenter — só /index.php e /assets/ são públicos.
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+ServerSignature Off
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # HTTPS obrigatório
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Pastas e arquivos privados: 404
+    RewriteRule ^(app|database|tools|tests|docs|storage|sessions|private|\.git|\.superpowers)(/|$) - [R=404,L]
+    RewriteRule (^|/)\. - [R=404,L]
+    RewriteRule \.(md|sql|json|lock|ps1|sh|log|ini|bak|dist|example)$ - [R=404,L]
+
+    # Arquivos estáticos
+    RewriteRule ^assets/ - [L]
+
+    # Todo o resto passa pelo index.php
+    RewriteCond %{REQUEST_URI} !^/index\.php$
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+# Um único bloco: no LiteSpeed da Hostinger, "denied" e "granted" em
+# seções separadas se somam e o index.php também responde 403.
+<FilesMatch "^(?!index\.php$).+\.php$">
+    Require all denied
+</FilesMatch>

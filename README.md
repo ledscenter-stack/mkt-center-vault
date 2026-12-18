@@ -1,34 +1,19 @@
-# MKT CENTER VAULT
+# Segurança Web MKTCenter
 
-Cofre privado da **MKT Center Marketing Digital** para clientes, credenciais, projetos,
-hospedagens, domínios e pagamentos.
+Cofre em PHP e MySQL para a Hostinger. O login é por nome e PIN.
 
-> Estado atual: **Fase 1 concluída** — arquitetura, identidade visual, navegação e
-> dashboard com estados vazios reais. Banco, login e cofre entram nas Fases 2 e 3.
+Administradores mestres criados na primeira visita, cada um com o próprio PIN no primeiro acesso:
 
-## Documentação
+- Edigar (`edigar`)
+- Roberto (`roberto`)
+- Aurélio (`aurelio`)
 
-- [Arquitetura técnica e modelo de dados](docs/ARQUITETURA.md)
-- [Plano de segurança e criptografia](docs/SEGURANCA.md)
+Como publicar: [docs/IMPLANTACAO.md](docs/IMPLANTACAO.md).
 
-## Rodar localmente
+Localmente, com o PHP e o MariaDB de `.dev-tools`:
 
-Requisitos: Node.js 20.9 ou superior.
-
-```bash
-npm install
-cp .env.example .env.local   # preencher a partir da Fase 2
-npm run dev                  # http://localhost:3000
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\dev\start.ps1
 ```
 
-| Comando | O que faz |
-|---|---|
-| `npm run dev` | servidor de desenvolvimento |
-| `npm run build` | build de produção |
-| `npm run start` | serve o build de produção |
-| `npm run lint` | ESLint |
-
-## Regras do repositório
-
-- Nunca versionar `.env.local` nem qualquer chave (`service_role`, tokens).
-- Nada de deploy, DNS ou migração de produção sem autorização da MKT Center.
+O site abre em http://127.0.0.1:8080.
