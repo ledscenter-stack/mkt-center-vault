@@ -37,8 +37,8 @@ final class App
             Install::ensure();
             $response = self::router()->dispatch($request);
         } catch (HttpException $e) {
-            if ($e->status === 403 && str_contains($e->getMessage(), 'Origem')) {
-                $response = Response::redirect('/login?msg=' . rawurlencode('Atualize a página e tente de novo.'));
+            if ($e->status === 403) {
+                $response = Response::redirect('/login?msg=' . rawurlencode($e->getMessage()));
             } else {
                 $response = Response::html('<p>' . e($e->getMessage()) . '</p>', $e->status);
             }

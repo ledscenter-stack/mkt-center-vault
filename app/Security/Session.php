@@ -23,8 +23,11 @@ final class Session
         if (self::$fake || session_status() === PHP_SESSION_ACTIVE) return;
         $dir = Config::optional('SESSION_DIR');
         if ($dir !== '') {
-            if (!is_dir($dir)) mkdir($dir, 0700, true);
-            session_save_path($dir);
+            if (!is_dir($dir)) @mkdir($dir, 0700, true);
+            if (is_dir($dir) && is_writable($dir)) {
+                session_save_path($dir);
+            }
+            // Se a pasta da Hostinger não gravar, o PHP usa o caminho padrão.
         }
         $secure = !str_starts_with(Config::optional('APP_URL', 'https://'), 'http://');
         session_name('mcv_session');
@@ -35,7 +38,12 @@ final class Session
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
-        session_start();
+        session_start([
+            'use_strict_mode' => true,
+            'cookie_httponly' => true,
+            'cookie_samesite' => 'Lax',
+            'cookie_secure' => $secure,
+        ]);
     }
 
     public static function get(string $key): mixed

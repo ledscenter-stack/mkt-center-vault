@@ -27,24 +27,36 @@ final class Csrf
 
     public static function check(Request $request): void
     {
-        if (!self::originOk($request)) {
-            throw new HttpException(403, 'Origem recusada');
-        }
-
         $sent = $request->input('_csrf');
         if ($sent === '') $sent = (string) ($request->header('x-csrf-token') ?? '');
         $stored = Session::get('_csrf');
         if (!is_string($stored) || $stored === '' || !hash_equals($stored, $sent)) {
             throw new HttpException(403, 'Sessão expirada. Atualize a página.');
         }
+
+        // Token + cookie já protegem. Na Hostinger Origin/Referer às vezes somem;
+        // aceita se o Host for o do APP_URL (ou www), ou se Origin/Referer baterem.
+        if (!self::hostOk($request) && !self::originOk($request)) {
+            throw new HttpException(403, 'Origem recusada');
+        }
     }
 
-    /** Aceita APP_URL, o Host da própria requisição e a variante www. */
+    private static function hostOk(Request $request): bool
+    {
+        $host = strtolower(trim((string) ($request->header('host') ?? '')));
+        if ($host === '' || preg_match('/[\s\/\\\\]/', $host)) return false;
+        $host = explode(':', $host, 2)[0];
+        foreach (self::allowedHosts() as $allowed) {
+            if ($host === $allowed) return true;
+        }
+        return false;
+    }
+
     private static function originOk(Request $request): bool
     {
         $allowed = self::allowedOrigins($request);
         $origin = trim((string) ($request->header('origin') ?? ''));
-        if ($origin !== '') {
+        if ($origin !== '' && strtolower($origin) !== 'null') {
             return in_array(rtrim($origin, '/'), $allowed, true);
         }
         $referer = (string) ($request->header('referer') ?? '');
@@ -53,6 +65,19 @@ final class Csrf
             if ($referer === $base || str_starts_with($referer, $base . '/')) return true;
         }
         return false;
+    }
+
+    /** @return list<string> */
+    private static function allowedHosts(): array
+    {
+        $hosts = [];
+        $app = parse_url(Config::get('APP_URL'));
+        if (is_array($app) && !empty($app['host'])) {
+            $h = strtolower((string) $app['host']);
+            $hosts[] = $h;
+            $hosts[] = str_starts_with($h, 'www.') ? substr($h, 4) : 'www.' . $h;
+        }
+        return array_values(array_unique($hosts));
     }
 
     /** @return list<string> */
@@ -68,8 +93,8 @@ final class Csrf
         foreach ($bases as $base) {
             $parts = parse_url($base);
             if (!is_array($parts) || empty($parts['host']) || empty($parts['scheme'])) continue;
-            $host = $parts['host'];
-            $alt = str_starts_with($host, 'www.') ? substr($host, 4) : 'www.' . $host;
+            $h = $parts['host'];
+            $alt = str_starts_with($h, 'www.') ? substr($h, 4) : 'www.' . $h;
             $port = isset($parts['port']) ? ':' . $parts['port'] : '';
             $extra[] = $parts['scheme'] . '://' . $alt . $port;
         }

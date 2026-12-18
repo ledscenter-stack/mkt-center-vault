@@ -58,6 +58,15 @@ function test_csrf_accepts_header_token_and_referer(): void
     assert_true(true);
 }
 
+function test_csrf_accepts_matching_host_without_origin(): void
+{
+    Config::set(['APP_URL' => 'https://seguranca.mktcenter.com.br']);
+    Session::fake();
+    $token = Csrf::token();
+    Csrf::check(Request::fake('POST', '/x', ['_csrf' => $token], ['Host' => 'seguranca.mktcenter.com.br']));
+    assert_true(true);
+}
+
 function test_escape(): void
 {
     assert_same('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &#039;', e('<script>alert("x")</script> \''));
