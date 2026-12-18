@@ -58,6 +58,8 @@ final class App
         $router->post('/login/primeiro-acesso', self::post([Site::class, 'firstPin']));
         $router->get('/auth/sair', [Site::class, 'logout']);
         $router->get('/dashboard', self::auth([Site::class, 'dashboard']));
+        // Alguns proxies reenviam POST no redirect do login; manda para o GET.
+        $router->post('/dashboard', fn () => Response::redirect('/dashboard'));
         $router->get('/projetos/{slug}', self::auth([Site::class, 'project']));
         $router->post('/credenciais', self::auth(self::post([Site::class, 'saveCredential'])));
         $router->post('/credenciais/{id}/revelar', self::auth(self::post([Site::class, 'reveal'])));

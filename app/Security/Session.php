@@ -60,10 +60,12 @@ final class Session
 
     public static function login(string $userId): void
     {
-        if (!self::$fake && session_status() === PHP_SESSION_ACTIVE) session_regenerate_id(true);
+        // false: na Hostinger, apagar a sessão antiga cedo demais perde o cookie no redirect.
+        if (!self::$fake && session_status() === PHP_SESSION_ACTIVE) session_regenerate_id(false);
         $row = Db::one('SELECT session_version FROM users WHERE id = ?', [$userId]);
         self::put('user_id', $userId);
         self::put('session_version', (int) ($row['session_version'] ?? 1));
+        if (!self::$fake && session_status() === PHP_SESSION_ACTIVE) session_write_close();
     }
 
     /** @return array{userId:string,fullName:string,username:?string,email:?string,role:string,organizationId:string,organizationName:string,memberId:string}|null */
