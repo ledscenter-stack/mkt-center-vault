@@ -84,14 +84,20 @@ final class Site
         if (is_string($account['pin']['pin_hash']) && $account['pin']['pin_hash'] !== '') {
             return self::back($username, 'Este usuário já tem PIN. Use a tela de PIN.');
         }
-        $updated = Db::exec(
-            'UPDATE auth_pins SET pin_hash = ?, pin_set_at = UTC_TIMESTAMP(6) WHERE user_id = ? AND pin_hash IS NULL',
-            [PinCrypto::hash($pin, 'pin'), $account['user']['id']]
-        );
-        if ($updated !== 1) return self::back($username, 'Este usuário já tem PIN. Use a tela de PIN.');
-        Audit::log('auth.pin_created', $account['user']['id'], $account['member']['organization_id'], null, null, [], $request->ip(), $request->userAgent());
-        Session::login($account['user']['id']);
-        return Response::redirect('/dashboard')->cookie(self::LAST_USER, $username, 31536000);
+        try {
+            $hash = PinCrypto::hash($pin, 'pin');
+            $updated = Db::exec(
+                'UPDATE auth_pins SET pin_hash = ?, pin_set_at = UTC_TIMESTAMP(6) WHERE user_id = ? AND pin_hash IS NULL',
+                [$hash, $account['user']['id']]
+            );
+            if ($updated !== 1) return self::back($username, 'Este usuário já tem PIN. Use a tela de PIN.');
+            Audit::log('auth.pin_created', $account['user']['id'], $account['member']['organization_id'], null, null, [], $request->ip(), $request->userAgent());
+            Session::login($account['user']['id']);
+            return Response::redirect('/dashboard')->cookie(self::LAST_USER, $username, 31536000);
+        } catch (\Throwable $e) {
+            error_log('[mcv] firstPin: ' . $e->getMessage());
+            return self::back($username, 'Não foi possível criar o PIN. Tente de novo.');
+        }
     }
 
     public static function logout(Request $request, array $params = []): Response
