@@ -23,7 +23,12 @@ final class Config
             throw new RuntimeException("CONFIG_PATH aponta para arquivo inexistente");
         }
         $parent = dirname($webRoot);
-        foreach (["$parent/private/config.local.php", "$parent/config.local.php"] as $candidate) {
+        foreach ([
+            "$parent/private/config.local.php",
+            "$parent/config.local.php",
+            // Hostinger: FTP do subdomínio às vezes só enxerga public_html.
+            "$webRoot/private/config.local.php",
+        ] as $candidate) {
             if (is_file($candidate)) return $candidate;
         }
         throw new RuntimeException('config.local.php não encontrado fora da pasta pública');

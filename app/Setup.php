@@ -63,11 +63,26 @@ final class Setup
 
         $parent = dirname($webRoot);
         $private = $parent . DIRECTORY_SEPARATOR . 'private';
+        if (!self::ensureDir($private)) {
+            // Fallback Hostinger: pasta private dentro do public_html (bloqueada por .htaccess).
+            $private = $webRoot . DIRECTORY_SEPARATOR . 'private';
+            if (!self::ensureDir($private)) {
+                throw new \RuntimeException('Não foi possível criar a pasta private. Crie-a no gerenciador de arquivos e tente de novo.');
+            }
+            $deny = $private . DIRECTORY_SEPARATOR . '.htaccess';
+            if (!is_file($deny)) {
+                file_put_contents($deny, "Require all denied\n");
+            }
+        }
         $storage = $private . DIRECTORY_SEPARATOR . 'storage';
         $sessions = $private . DIRECTORY_SEPARATOR . 'sessions';
-        foreach ([$private, $storage, $sessions] as $dir) {
-            if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) {
-                throw new \RuntimeException("Não foi possível criar a pasta $dir. Crie a pasta private ao lado de public_html no gerenciador de arquivos.");
+        foreach ([$storage, $sessions] as $dir) {
+            if (!self::ensureDir($dir)) {
+                throw new \RuntimeException("Não foi possível criar a pasta $dir.");
+            }
+            $deny = $dir . DIRECTORY_SEPARATOR . '.htaccess';
+            if (!is_file($deny)) {
+                file_put_contents($deny, "Require all denied\n");
             }
         }
 
@@ -93,6 +108,12 @@ final class Setup
             throw new \RuntimeException('Não foi possível gravar private/config.local.php. Confira a permissão de escrita da pasta private.');
         }
         @chmod($configPath, 0600);
+    }
+
+    private static function ensureDir(string $dir): bool
+    {
+        if (is_dir($dir)) return true;
+        return @mkdir($dir, 0700, true) || is_dir($dir);
     }
 
     private static function probeDatabase(string $host, string $port, string $name, string $user, string $pass): void
