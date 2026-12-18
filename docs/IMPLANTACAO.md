@@ -5,29 +5,15 @@ O site é PHP. A implantação Git deve usar o repositório
 diretório `./`, pasta `public_html`.
 
 1. No hPanel, crie um banco MySQL e anote host, nome, usuário e senha.
-2. Fora de `public_html`, crie `private/config.local.php` que retorna um array:
-
-```php
-<?php
-return [
-    'APP_URL' => 'https://acessos.mktcenter.com.br',
-    'DB_HOST' => 'localhost',
-    'DB_PORT' => '3306',
-    'DB_NAME' => 'nome_do_banco',
-    'DB_USER' => 'usuario_do_banco',
-    'DB_PASS' => 'senha_do_banco',
-    'AUTH_PEPPER' => 'cole-um-texto-longo-aleatorio',
-    'VAULT_KEYS' => '2:cole-a-chave-em-base64-de-32-bytes',
-    'STORAGE_DIR' => '/caminho/absoluto/private/storage',
-    'SESSION_DIR' => '/caminho/absoluto/private/sessions',
-];
-```
-
-3. Crie as pastas `private/storage` e `private/sessions`.
-4. Publique de novo. A primeira visita cria as tabelas e as pessoas:
+2. Publique o repositório `mkt-center-vault`, branch `main`, em `public_html`.
+3. Abra `https://acessos.mktcenter.com.br`. Enquanto o config não existir, aparece o
+   formulário de instalação. Preencha só os dados do MySQL e confirme.
+4. O instalador cria `private/config.local.php`, `private/storage` e `private/sessions`
+   ao lado de `public_html`, grava os segredos do cofre e cria as tabelas.
+5. A primeira visita após a instalação mostra:
    **Edigar** (`edigar`), **Roberto** (`roberto`) e **Aurélio** (`aurelio`) como administradores,
    e **Vanessa Castelão** (`vanessa`) e **Gabriela Del Vage** (`gabriela`) como visualizadoras.
    Cada uma cria o próprio PIN no primeiro acesso.
 
-Sem o `config.local.php` o endereço mostra a página de configuração, não a lista de pessoas.
-A chave `VAULT_KEYS` precisa ser a mesma já usada no cofre, senão as senhas antigas não abrem.
+Se o instalador não conseguir criar a pasta `private`, crie-a no gerenciador de arquivos
+ao lado de `public_html` e tente de novo.

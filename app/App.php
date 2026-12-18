@@ -22,7 +22,12 @@ final class App
                 Config::load(Config::locate($webRoot));
             } catch (RuntimeException $e) {
                 if (str_contains($e->getMessage(), 'config.local.php')) {
-                    self::send(Response::html(self::setupHtml(), 503), 'setup');
+                    $response = Setup::handle($webRoot, $request);
+                    $response->header('X-Content-Type-Options', 'nosniff');
+                    $response->header('X-Frame-Options', 'DENY');
+                    $response->header('Referrer-Policy', 'no-referrer');
+                    $response->header('X-Robots-Tag', 'noindex, nofollow');
+                    $response->send();
                     return;
                 }
                 throw $e;
@@ -86,12 +91,4 @@ final class App
         $response->send();
     }
 
-    private static function setupHtml(): string
-    {
-        return '<!doctype html><meta charset="utf-8"><title>Configurar</title>'
-            . '<body style="font-family:sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem">'
-            . '<h1>Falta o config.local.php</h1>'
-            . '<p>Crie o arquivo fora de <code>public_html</code>, em <code>private/config.local.php</code>, com o banco MySQL da Hostinger, o <code>AUTH_PEPPER</code> e o <code>VAULT_KEYS</code>.</p>'
-            . '</body>';
-    }
 }
