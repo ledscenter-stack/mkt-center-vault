@@ -24,9 +24,10 @@ return [
 ```
 
 3. Crie as pastas `private/storage` e `private/sessions`.
-4. Publique de novo. A primeira visita cria as tabelas e os administradores
-   **Edigar** (`edigar`), **Roberto** (`roberto`) e **Aurélio** (`aurelio`).
-   Cada um cria o próprio PIN no primeiro acesso.
+4. Publique de novo. A primeira visita cria as tabelas e as pessoas:
+   **Edigar** (`edigar`), **Roberto** (`roberto`) e **Aurélio** (`aurelio`) como administradores,
+   e **Vanessa Castelão** (`vanessa`) e **Gabriela Del Vage** (`gabriela`) como visualizadoras.
+   Cada uma cria o próprio PIN no primeiro acesso.
 
 Sem o `config.local.php` o endereço mostra a página de configuração, não a lista de pessoas.
 A chave `VAULT_KEYS` precisa ser a mesma já usada no cofre, senão as senhas antigas não abrem.

@@ -8,6 +8,11 @@ Administradores mestres criados na primeira visita, cada um com o próprio PIN n
 - Roberto (`roberto`)
 - Aurélio (`aurelio`)
 
+Também entram como visualizadoras, com acesso aos três projetos:
+
+- Vanessa Castelão (`vanessa`)
+- Gabriela Del Vage (`gabriela`)
+
 Como publicar: [docs/IMPLANTACAO.md](docs/IMPLANTACAO.md).
 
 Localmente, com o PHP e o MariaDB de `.dev-tools`:

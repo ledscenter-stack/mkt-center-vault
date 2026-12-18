@@ -13,7 +13,11 @@ final class Install
         ['username' => 'aurelio', 'fullName' => 'Aurélio'],
     ];
 
-    /** @var list<array{0:string,1:string}> */
+    /** @var list<array{username:string,fullName:string}> */
+    private const VIEWERS = [
+        ['username' => 'vanessa', 'fullName' => 'Vanessa Castelão'],
+        ['username' => 'gabriela', 'fullName' => 'Gabriela Del Vage'],
+    ];
     private const CATEGORIES = [
         ['social', 'Instagram'], ['social', 'Facebook'], ['social', 'Meta Business'],
         ['social', 'Gerenciador de Anúncios'], ['social', 'TikTok'], ['social', 'YouTube'],
@@ -42,21 +46,7 @@ final class Install
         Db::exec('INSERT IGNORE INTO security_settings (organization_id) VALUES (?)', [$orgId]);
 
         foreach (self::MASTERS as $master) {
-            $existing = Db::one('SELECT id FROM users WHERE username = ?', [$master['username']]);
-            if ($existing) continue;
-            $userId = Db::uuid();
-            $memberId = Db::uuid();
-            Db::tx(function () use ($userId, $memberId, $orgId, $master) {
-                Db::exec(
-                    'INSERT INTO users (id, full_name, username) VALUES (?, ?, ?)',
-                    [$userId, $master['fullName'], $master['username']]
-                );
-                Db::exec(
-                    'INSERT INTO organization_members (id, organization_id, user_id, role) VALUES (?, ?, ?, ?)',
-                    [$memberId, $orgId, $userId, 'master']
-                );
-                Db::exec('INSERT INTO auth_pins (user_id) VALUES (?)', [$userId]);
-            });
+            self::user($orgId, $master['username'], $master['fullName'], 'master');
         }
 
         foreach (Projects::all() as $project) {
@@ -77,5 +67,47 @@ final class Install
                 [Db::uuid(), $orgId, $group, $name]
             );
         }
+
+        $clientIds = array_column(
+            Db::all('SELECT id FROM clients WHERE organization_id = ?', [$orgId]),
+            'id'
+        );
+        foreach (self::VIEWERS as $viewer) {
+            $memberId = self::user($orgId, $viewer['username'], $viewer['fullName'], 'viewer');
+            foreach ($clientIds as $clientId) {
+                $exists = Db::one(
+                    'SELECT id FROM member_scopes WHERE member_id = ? AND client_id = ?',
+                    [$memberId, $clientId]
+                );
+                if ($exists) continue;
+                Db::exec(
+                    'INSERT INTO member_scopes (id, organization_id, member_id, client_id) VALUES (?, ?, ?, ?)',
+                    [Db::uuid(), $orgId, $memberId, $clientId]
+                );
+            }
+        }
+    }
+
+    private static function user(string $orgId, string $username, string $fullName, string $role): string
+    {
+        $existing = Db::one(
+            'SELECT u.id, m.id AS member_id FROM users u
+             JOIN organization_members m ON m.user_id = u.id
+             WHERE u.username = ? AND m.organization_id = ?',
+            [$username, $orgId]
+        );
+        if ($existing) return $existing['member_id'];
+
+        $userId = Db::uuid();
+        $memberId = Db::uuid();
+        Db::tx(function () use ($userId, $memberId, $orgId, $username, $fullName, $role) {
+            Db::exec('INSERT INTO users (id, full_name, username) VALUES (?, ?, ?)', [$userId, $fullName, $username]);
+            Db::exec(
+                'INSERT INTO organization_members (id, organization_id, user_id, role) VALUES (?, ?, ?, ?)',
+                [$memberId, $orgId, $userId, $role]
+            );
+            Db::exec('INSERT INTO auth_pins (user_id) VALUES (?)', [$userId]);
+        });
+        return $memberId;
     }
 }
