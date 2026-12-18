@@ -37,7 +37,11 @@ final class App
             Install::ensure();
             $response = self::router()->dispatch($request);
         } catch (HttpException $e) {
-            $response = Response::html('<p>' . e($e->getMessage()) . '</p>', $e->status);
+            if ($e->status === 403 && str_contains($e->getMessage(), 'Origem')) {
+                $response = Response::redirect('/login?msg=' . rawurlencode('Atualize a página e tente de novo.'));
+            } else {
+                $response = Response::html('<p>' . e($e->getMessage()) . '</p>', $e->status);
+            }
         } catch (Throwable $e) {
             error_log('[mcv] ' . get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
             $response = Response::html('Ocorreu um erro inesperado. Tente novamente em instantes.', 500);
