@@ -53,6 +53,7 @@ $noteFor = static function (string $service) use ($project, $tab): ?string {
     <dt>Antes de trocar uma senha</dt><dd>Avise o gestor de redes, Edigar.</dd>
   </dl>
 <?php elseif ($credentials !== [] || in_array($tab, ['redes', 'site', 'outros'], true)): ?>
+  <p class="tip"><?= icon('info') ?><span><strong>Pediu código de verificação?</strong> Se qualquer rede pedir autenticação de dois fatores, peça o código ao Edigar.</span></p>
   <ul class="cards">
     <?php foreach ($credentials as $item): $note = $noteFor((string) $item['service_name']); ?>
       <li class="card cred" data-id="<?= e((string) $item['id']) ?>">

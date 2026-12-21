@@ -109,6 +109,9 @@ input[type=file] { padding: 11px; }
 /* Cartões */
 .cards { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .card { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(160deg, #1c1d21d9, #0c0d0fe6); }
+.tip { display: flex; align-items: center; gap: 12px; margin: 24px 0 0; padding: 14px 16px; border-radius: 14px; border: 1px solid #ff8a2466; background: #ff69001f; color: var(--text); font-size: .95rem; line-height: 1.45; }
+.tip .icon { width: 22px; height: 22px; flex: none; color: var(--orange-hot); }
+.tip + .cards { margin-top: 14px; }
 .line { display: flex; align-items: center; gap: 14px; text-decoration: none; }
 .line strong, .line small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 14px; color: var(--orange-hot); font-weight: 700; background: linear-gradient(155deg, #3b3e45, #1a1c20 45%, #0e0f12); border: 1px solid var(--line); object-fit: contain; }
