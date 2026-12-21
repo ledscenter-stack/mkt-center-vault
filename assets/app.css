@@ -112,7 +112,21 @@ input[type=file] { padding: 11px; }
 .line { display: flex; align-items: center; gap: 14px; text-decoration: none; }
 .line strong, .line small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 14px; color: var(--orange-hot); font-weight: 700; background: linear-gradient(155deg, #3b3e45, #1a1c20 45%, #0e0f12); border: 1px solid var(--line); object-fit: contain; }
-.service { width: 22px; height: 22px; display: grid; place-items: center; }
+.service { width: 24px; height: 24px; display: grid; place-items: center; }
+/* Ícone branco sobre a cor da própria rede */
+.tile:has(.on-facebook) { background: #1877f2; }
+.tile:has(.on-instagram) { background: linear-gradient(45deg, #f58529, #dd2a7b 50%, #8134af 80%, #515bd4); }
+.tile:has(.on-linkedin) { background: #0a66c2; }
+.tile:has(.on-tiktok) { background: linear-gradient(135deg, #0fa3a0, #111 38% 62%, #e0244f); }
+.tile:has(.on-x) { background: #000; }
+.tile:has(.on-youtube) { background: #f00000; }
+.tile:has(.on-gmail) { background: #d93025; }
+.tile:has(.on-github) { background: #30363d; }
+.tile:has(.on-hostinger) { background: #673de6; }
+.tile:has(.on-pinterest) { background: #bd081c; }
+.tile:has(.on-wordpress) { background: #21759b; }
+.tile:has(.on-cloudflare) { background: #d96a0b; }
+.tile:has(.on-meta) { background: #0467df; }
 .vault { display: flex; align-items: center; margin-top: 16px; padding: 3px 4px 3px 16px; min-height: 52px; border-radius: 14px; background: #060708; border: 1px solid var(--line); }
 /* A senha fica sempre em uma linha: o script reduz a letra até caber */
 .secret { flex: 1; min-width: 0; font: 600 1rem/1.4 ui-monospace, "SF Mono", Consolas, monospace; white-space: nowrap; overflow-x: auto; scrollbar-width: none; color: var(--muted); }

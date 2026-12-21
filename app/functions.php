@@ -31,6 +31,12 @@ function asset(string $path): string
     return $path . ($time ? '?v=' . $time : '');
 }
 
+/** Ícone branco; a cor da rede vem da classe on-… no CSS. */
+function service_image(string $file): string
+{
+    return '<img class="service on-' . $file . '" src="' . asset('/assets/services/' . $file . '.svg') . '" alt="">';
+}
+
 /** Ícone do serviço (pelo nome do acesso, depois pela categoria) ou a inicial. */
 function service_icon(string $service, string $category): string
 {
@@ -43,9 +49,9 @@ function service_icon(string $service, string $category): string
     foreach ([$service, $category] as $text) {
         $text = mb_strtolower($text);
         foreach ($icons as $needle => $file) {
-            if (str_contains($text, $needle)) return '<img class="service" src="/assets/services/' . $file . '.svg" alt="">';
+            if (str_contains($text, $needle)) return service_image($file);
         }
-        if ($text === 'x') return '<img class="service" src="/assets/services/x.svg" alt="">';
+        if ($text === 'x') return service_image('x');
     }
     return '<span class="service" aria-hidden="true">' . e(mb_strtoupper(mb_substr($service, 0, 1))) . '</span>';
 }
