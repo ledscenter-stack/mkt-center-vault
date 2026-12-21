@@ -30,7 +30,7 @@ final class Headers
             'Strict-Transport-Security' => 'max-age=63072000; includeSubDomains; preload',
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => 'DENY',
-            'Referrer-Policy' => 'no-referrer',
+            'Referrer-Policy' => 'same-origin',
             'X-Robots-Tag' => 'noindex, nofollow',
             'Cross-Origin-Opener-Policy' => 'same-origin',
             'Permissions-Policy' => 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',

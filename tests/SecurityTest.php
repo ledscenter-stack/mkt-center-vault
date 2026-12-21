@@ -80,3 +80,12 @@ function test_rate_limit_blocks_21st(): void
     assert_false(RateLimit::hit('10.0.0.1'));
     assert_true(RateLimit::hit('10.0.0.2'), 'outro IP não é afetado');
 }
+
+/** Com no-referrer o navegador envia "Origin: null" no POST e o login cai em "Origem recusada". */
+function test_referrer_policy_keeps_origin_on_same_site_posts(): void
+{
+    Config::set(['APP_URL' => 'https://seguranca.mktcenter.com.br']);
+    $r = Response::html('x');
+    Headers::apply($r, 'N');
+    assert_same('same-origin', $r->headers['Referrer-Policy']);
+}
