@@ -64,3 +64,11 @@ function group_label(string $group): string
         'domain' => 'Domínio', 'development' => 'Desenvolvimento', 'other' => 'E-mails',
     ][$group] ?? $group;
 }
+
+/** Olho fechado (senha oculta) e aberto (senha à mostra); o CSS mostra um de cada vez. */
+function eye_icons(): string
+{
+    $svg = '<svg class="%s" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>';
+    return sprintf($svg, 'eye-closed', '<path d="M2.5 9.5c2.4 3.6 5.6 5.4 9.5 5.4s7.1-1.8 9.5-5.4"/><path d="M4.6 12.6 2.8 15"/><path d="m9 14.7-.8 3"/><path d="m15 14.7.8 3"/><path d="m19.4 12.6 1.8 2.4"/>')
+        . sprintf($svg, 'eye-open', '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>');
+}

@@ -8,6 +8,12 @@ document.querySelectorAll("[data-reveal]").forEach((button) => {
   let secret = "";
   let timer;
 
+  const setOpen = (open) => {
+    button.setAttribute("aria-pressed", String(open));
+    button.title = open ? "Ocultar senha" : "Ver senha";
+    button.setAttribute("aria-label", button.title);
+  };
+
   const hide = () => {
     clearTimeout(timer);
     secret = "";
@@ -15,7 +21,7 @@ document.querySelectorAll("[data-reveal]").forEach((button) => {
     slot.textContent = "";
     copy.hidden = true;
     copy.textContent = "Copiar";
-    button.textContent = "Ver senha";
+    setOpen(false);
   };
 
   button.addEventListener("click", async () => {
@@ -36,7 +42,7 @@ document.querySelectorAll("[data-reveal]").forEach((button) => {
     button.disabled = false;
     slot.hidden = false;
     copy.hidden = !secret;
-    button.textContent = "Ocultar";
+    setOpen(true);
     timer = setTimeout(hide, VISIBLE_MS);
   });
 

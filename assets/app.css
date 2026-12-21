@@ -28,8 +28,6 @@ button, .quiet { font: inherit; font-weight: 700; border: 0; border-radius: 10px
 button:hover { background: #1a3576; }
 .quiet { background: transparent; color: var(--muted); padding-inline: 12px; }
 .quiet:hover { background: var(--surface); color: var(--ink); }
-.soft { background: var(--accent-soft); color: var(--ink); min-width: 112px; }
-.soft:hover { background: color-mix(in srgb, var(--accent-soft) 88%, var(--accent)); }
 label { display: grid; gap: 6px; font-size: .9rem; font-weight: 700; }
 input, select, textarea { font: inherit; font-weight: 400; color: inherit; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #c9d2e3; border-radius: 10px; background: #fff; }
 input:focus, select:focus, textarea:focus { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
@@ -98,7 +96,12 @@ img.project-logo { background: none; }
 .count { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .service { width: 24px; height: 24px; flex: none; margin-inline: 4px; display: grid; place-items: center; font-weight: 800; }
 .actions { display: flex; align-items: center; gap: 4px; }
-.secret { margin: 8px 0 2px; font: 600 1.05rem/1.4 ui-monospace, Consolas, monospace; user-select: all; }
+.eye { width: 44px; padding: 0; }
+.eye[aria-pressed="true"] { color: var(--accent); }
+.eye[aria-pressed="false"] .eye-open, .eye[aria-pressed="true"] .eye-closed { display: none; }
+.secret-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+.secret-line .quiet { padding-inline: 0; }
+.secret { margin: 6px 0; font: 600 1.05rem/1.4 ui-monospace, Consolas, monospace; user-select: all; }
 .empty { color: var(--muted); }
 .tag { padding: 3px 10px; border-radius: 99px; font-size: .85rem; font-weight: 700; background: var(--surface); color: var(--muted); white-space: nowrap; }
 .tag.warn { background: #fff4d1; color: #6b4e00; }
@@ -119,8 +122,11 @@ img.project-logo { background: none; }
   .topbar .wrap { flex-wrap: wrap; gap: 0; }
   .nav { order: 3; flex: 1 0 100%; margin: 6px -12px 0; padding-bottom: 8px; overflow-x: auto; scrollbar-width: none; }
   .page { padding-block: 36px 72px; }
-  .rows:not(.projects) > li { flex-wrap: wrap; row-gap: 6px; }
-  .rows:not(.projects) .actions { width: 100%; justify-content: flex-end; }
+  .rows:not(.projects) > li:not(.cred) { flex-wrap: wrap; row-gap: 6px; }
+  .rows:not(.projects) > li:not(.cred) .actions { width: 100%; justify-content: flex-end; }
+  .cred { gap: 12px; }
+  .cred .actions { gap: 0; }
+  .cred .actions .quiet:not(.eye) { padding-inline: 8px; }
   .projects > li > a { flex-wrap: nowrap; gap: 14px; }
   .people { gap: 24px 8px; margin-top: 36px; }
 }

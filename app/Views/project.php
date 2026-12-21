@@ -47,12 +47,14 @@ $erro = $_GET['erro'] ?? null;
         <div class="grow">
           <strong><?= e((string) $item['service_name']) ?></strong>
           <small><?= e((string) ($item['username'] ?: category_label((string) $item['category_group'], (string) $item['category_name']))) ?></small>
-          <p class="secret" aria-live="polite" hidden></p>
+          <div class="secret-line">
+            <p class="secret" aria-live="polite" hidden></p>
+            <button class="quiet" type="button" data-copy hidden>Copiar</button>
+          </div>
         </div>
         <div class="actions">
           <?php if ($item['access_url']): ?><a class="quiet" href="<?= e((string) $item['access_url']) ?>" target="_blank" rel="noreferrer">Abrir</a><?php endif; ?>
-          <button class="quiet" type="button" data-copy hidden>Copiar</button>
-          <?php if ($item['has_secret']): ?><button class="soft" type="button" data-reveal>Ver senha</button><?php endif; ?>
+          <?php if ($item['has_secret']): ?><button class="quiet eye" type="button" data-reveal aria-pressed="false" aria-label="Ver senha" title="Ver senha"><?= eye_icons() ?></button><?php endif; ?>
         </div>
       </li>
     <?php endforeach; ?>
