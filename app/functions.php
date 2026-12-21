@@ -65,10 +65,36 @@ function group_label(string $group): string
     ][$group] ?? $group;
 }
 
-/** Olho fechado (senha oculta) e aberto (senha à mostra); o CSS mostra um de cada vez. */
-function eye_icons(): string
+/** Ícone de linha (24x24), sempre decorativo: o texto ou aria-label fica no elemento em volta. */
+function icon(string $name, string $class = ''): string
 {
-    $svg = '<svg class="%s" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>';
-    return sprintf($svg, 'eye-closed', '<path d="M2.5 9.5c2.4 3.6 5.6 5.4 9.5 5.4s7.1-1.8 9.5-5.4"/><path d="M4.6 12.6 2.8 15"/><path d="m9 14.7-.8 3"/><path d="m15 14.7.8 3"/><path d="m19.4 12.6 1.8 2.4"/>')
-        . sprintf($svg, 'eye-open', '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>');
+    $paths = [
+        'redes' => '<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.7 7.4-4.4M8.3 13.3l7.4 4.4"/>',
+        'site' => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3Z"/>',
+        'midia' => '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 5 4"/>',
+        'outros' => '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.5 8 5.5 8-5.5"/>',
+        'info' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.1"/>',
+        'abrir' => '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
+        'copiar' => '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15a2 2 0 0 1-1-1.7V6a2 2 0 0 1 2-2h7.3A2 2 0 0 1 15 5"/>',
+        'ok' => '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+        'mais' => '<path d="M12 5v14M5 12h14"/>',
+        'olho-fechado' => '<path d="M2.5 9.5c2.4 3.6 5.6 5.4 9.5 5.4s7.1-1.8 9.5-5.4"/><path d="M4.6 12.6 2.8 15M9 14.7l-.8 3M15 14.7l.8 3M19.4 12.6l1.8 2.4"/>',
+        'olho-aberto' => '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    ];
+    return '<svg class="icon ' . $class . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        . ($paths[$name] ?? '') . '</svg>';
+}
+
+/** Metadados do aplicativo instalável, iguais em todas as telas. */
+function app_head(): string
+{
+    return '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090a0c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Cofre MKT">
+  <link rel="manifest" href="/assets/app.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+  <link rel="icon" href="/assets/brand/logo.png">
+  <link rel="stylesheet" href="' . e(asset('/assets/app.css')) . '">';
 }

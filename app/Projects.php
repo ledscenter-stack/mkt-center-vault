@@ -48,9 +48,9 @@ final class Projects
         return match ($tab) {
             'redes' => 'Redes',
             'site' => 'Site',
-            'midia' => 'Mídia kit',
+            'midia' => 'Mídia',
             'outros' => 'E-mails',
-            'info' => 'Informações',
+            'info' => 'Info',
             'historico' => 'Histórico',
             default => $tab,
         };
@@ -74,11 +74,11 @@ final class Projects
             ],
             'notes' => [
                 'redes' => [
-                    ['title' => 'Facebook: não tem senha', 'text' => 'Cada gestor entra pelo próprio Facebook. Para ter acesso, peça o convite da página ao Edigar.'],
-                    ['title' => 'YouTube: entra pela conta do Gmail oficial', 'text' => 'Canal @radioconexaocatolicaofical. Faça login com radioconexaocatolicaoficial@gmail.com (a senha está na aba E-mails).'],
+                    ['service' => 'Facebook', 'text' => 'Cada gestor entra pelo próprio Facebook. Para ter acesso, peça o convite da página ao Edigar ou ao Aurélio.'],
+                    ['service' => 'YouTube', 'text' => 'Entra pela conta do Gmail oficial.'],
                 ],
                 'site' => [
-                    ['title' => 'Hostinger pede código de verificação em duas etapas', 'text' => 'Ao entrar na Hostinger, ela envia um código. Peça o código ao Edigar.'],
+                    ['service' => 'Hostinger', 'text' => 'Ao entrar, a Hostinger pede um código. Peça ao Edigar.'],
                 ],
             ],
         ];

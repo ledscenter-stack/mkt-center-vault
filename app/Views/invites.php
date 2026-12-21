@@ -3,7 +3,7 @@
 <p class="lead">A pessoa entra como visualizadora e vê só o cliente escolhido.</p>
 <?php if ($error): ?><p class="alert"><?= e($error) ?></p><?php endif; ?>
 <?php if ($link): ?><p class="note">Convite criado. Envie este link — ele só aparece agora.<br><a href="<?= e($link) ?>"><?= e($link) ?></a></p><?php endif; ?>
-<form method="post" action="/convites" class="stack">
+<form method="post" action="/convites" class="stack card">
   <?= csrf_field() ?>
   <label>Nome <input name="full_name" required maxlength="120"></label>
   <label>Usuário <input name="username" required pattern="[a-z0-9._-]{2,32}" autocapitalize="none"></label>
@@ -17,10 +17,10 @@
   <button type="submit">Criar convite</button>
 </form>
 <h2>Convites enviados</h2>
-<ul class="rows">
+<ul class="cards">
   <?php foreach ($invites as $invite): ?>
-    <li>
-      <div>
+    <li class="card">
+      <div class="grow">
         <strong><?= e((string) ($invite['full_name'] ?? $invite['username'])) ?></strong>
         <small>@<?= e((string) $invite['username']) ?>
           <?php if ($invite['accepted_at']): ?> · aceito
