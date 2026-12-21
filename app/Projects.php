@@ -11,8 +11,6 @@ final class Projects
     {
         return [
             self::radio(),
-            self::roberto(),
-            self::pousada(),
         ];
     }
 
@@ -51,7 +49,7 @@ final class Projects
             'redes' => 'Redes',
             'site' => 'Site',
             'midia' => 'Mídia kit',
-            'outros' => 'Outros',
+            'outros' => 'E-mails',
             'info' => 'Informações',
             'historico' => 'Histórico',
             default => $tab,
@@ -76,53 +74,13 @@ final class Projects
             ],
             'notes' => [
                 'redes' => [
-                    ['title' => 'Facebook: não tem senha', 'text' => 'É uma página. O acesso é feito diretamente pelo Facebook pessoal de cada gestor.'],
-                    ['title' => 'YouTube: entra pela conta do Gmail oficial', 'text' => 'Canal @radioconexaocatolicaofical. Faça login com radioconexaocatolicaoficial@gmail.com (a senha está em “Acessos ao Gmail”).'],
+                    ['title' => 'Facebook: não tem senha', 'text' => 'Cada gestor entra pelo próprio Facebook. Para ter acesso, peça o convite da página ao Edigar.'],
+                    ['title' => 'YouTube: entra pela conta do Gmail oficial', 'text' => 'Canal @radioconexaocatolicaofical. Faça login com radioconexaocatolicaoficial@gmail.com (a senha está na aba E-mails).'],
                 ],
                 'site' => [
                     ['title' => 'Hostinger pede código de verificação em duas etapas', 'text' => 'Ao entrar na Hostinger, ela envia um código. Peça o código ao Edigar.'],
                 ],
             ],
-        ];
-    }
-
-    /** @return array<string, mixed> */
-    private static function roberto(): array
-    {
-        return [
-            'slug' => 'roberto',
-            'title' => 'Site do Roberto',
-            'short' => 'Roberto',
-            'client' => 'Roberto',
-            'subtitle' => 'Site do Roberto',
-            'logo' => null,
-            'tabs' => ['site', 'redes', 'midia', 'outros', 'info'],
-            'theme' => [
-                'primary' => '#1B4FA0', 'primaryForeground' => '#FFFFFF', 'soft' => '#E7EEF9',
-                'softForeground' => '#123A78', 'sidebar' => '#0E2350', 'sidebarAccent' => '#183466',
-                'sidebarBorder' => '#1C3A70', 'sidebarMuted' => '#A3B4D6', 'highlight' => '#4FB3E8',
-            ],
-            'notes' => [],
-        ];
-    }
-
-    /** @return array<string, mixed> */
-    private static function pousada(): array
-    {
-        return [
-            'slug' => 'pousada',
-            'title' => 'Pousada',
-            'short' => 'Pousada',
-            'client' => 'Pousada',
-            'subtitle' => 'Site e redes sociais da pousada',
-            'logo' => null,
-            'tabs' => ['redes', 'site', 'midia', 'outros', 'info'],
-            'theme' => [
-                'primary' => '#1F7A5C', 'primaryForeground' => '#FFFFFF', 'soft' => '#E4F3EC',
-                'softForeground' => '#145240', 'sidebar' => '#123D30', 'sidebarAccent' => '#1A4D3D',
-                'sidebarBorder' => '#1F5544', 'sidebarMuted' => '#9CC7B6', 'highlight' => '#E8B04B',
-            ],
-            'notes' => [],
         ];
     }
 }

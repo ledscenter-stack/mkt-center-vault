@@ -28,8 +28,9 @@ final class Site
     {
         if (Session::current()) return Response::redirect('/dashboard');
         $users = self::loginUsers();
-        $username = $request->query('trocar') === '1' ? null : $request->query('u');
-        if ($username === null) $username = $request->cookie(self::LAST_USER);
+        $username = $request->query('trocar') === '1'
+            ? null
+            : ($request->query('u') ?? $request->cookie(self::LAST_USER));
         $selected = null;
         foreach ($users as $user) {
             if ($user['username'] === $username) $selected = $user;
@@ -124,6 +125,9 @@ final class Site
             }
             $cards[] = $project + ['credentials' => $count, 'allowed' => $client && Authz::canViewClient($session, $client['id'])];
         }
+        // Com um projeto só, a tela de escolha não ajuda: abre direto nele.
+        $allowed = array_values(array_filter($cards, static fn (array $card) => $card['allowed']));
+        if (count($allowed) === 1) return Response::redirect('/projetos/' . $allowed[0]['slug']);
         return self::app($session, 'Início', 'dashboard', ['cards' => $cards, 'session' => $session]);
     }
 
@@ -144,7 +148,7 @@ final class Site
         if ($groups) {
             $marks = implode(',', array_fill(0, count($groups), '?'));
             $credentials = Db::all(
-                "SELECT c.id, c.service_name, c.username, c.access_url, c.login_email, cat.name AS category_name, cat.`group` AS category_group
+                "SELECT c.id, c.service_name, c.username, c.access_url, c.login_email, c.secret_ciphertext IS NOT NULL AS has_secret, cat.name AS category_name, cat.`group` AS category_group
                  FROM credentials c
                  JOIN credential_categories cat ON cat.id = c.category_id
                  WHERE c.client_id = ? AND c.status = 'active' AND cat.`group` IN ($marks)
@@ -316,6 +320,7 @@ final class Site
             'SELECT id, name FROM clients WHERE organization_id = ? AND status = ? ORDER BY name',
             [$session['organizationId'], 'active']
         );
+        $clients = array_values(array_filter($clients, static fn (array $c) => Projects::byClient($c['name']) !== null));
         return self::app($session, 'Convidar alguém', 'invites', [
             'invites' => $rows,
             'clients' => $clients,

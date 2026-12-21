@@ -39,3 +39,9 @@ function test_config_missing_file_throws(): void
     $dir = TestSupport::tempDir();
     assert_throws(RuntimeException::class, fn () => Config::locate("$dir/public_html"));
 }
+
+function test_only_radio_project_with_email_tab(): void
+{
+    assert_same(['radio'], array_column(\App\Projects::all(), 'slug'));
+    assert_same('E-mails', \App\Projects::tabLabel('outros'));
+}

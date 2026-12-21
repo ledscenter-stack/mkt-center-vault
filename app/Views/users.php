@@ -1,24 +1,29 @@
 <?php /** @var list<array<string, mixed>> $people @var array $session */ ?>
 <?php if (!empty($_GET['erro'])): ?><p class="alert"><?= e((string) $_GET['erro']) ?></p><?php endif; ?>
-<ul class="list">
+<h1>Pessoas com acesso</h1>
+<p class="lead">Ao redefinir o PIN, a pessoa cria um novo no próximo acesso.</p>
+<ul class="rows">
   <?php foreach ($people as $person): ?>
     <li>
       <?= avatar_html((string) $person['username'], (string) $person['full_name'], $person['role'] === 'master') ?>
-      <div>
+      <div class="grow">
         <strong><?= e((string) $person['full_name']) ?></strong>
-        <small>@<?= e((string) $person['username']) ?> · <?= $person['role'] === 'master' ? 'Administrador mestre' : 'Visualizador' ?> · <?= $person['status'] === 'active' ? 'ativo' : 'desativado' ?><?= empty($person['pin_hash']) ? ' · sem PIN' : '' ?></small>
+        <small><?= $person['role'] === 'master' ? 'Administrador mestre' : 'Visualizador' ?></small>
       </div>
+      <?php if ($person['status'] !== 'active'): ?><span class="tag">Desativado</span><?php elseif (empty($person['pin_hash'])): ?><span class="tag warn">Sem PIN</span><?php endif; ?>
+      <div class="actions">
       <?php if ($person['id'] !== $session['userId']): ?>
         <form method="post" action="/usuarios/<?= e((string) $person['member_id']) ?>/status">
           <?= csrf_field() ?>
           <input type="hidden" name="status" value="<?= $person['status'] === 'active' ? 'inactive' : 'active' ?>">
-          <button type="submit"><?= $person['status'] === 'active' ? 'Desativar' : 'Reativar' ?></button>
+          <button class="quiet" type="submit"><?= $person['status'] === 'active' ? 'Desativar' : 'Reativar' ?></button>
         </form>
       <?php endif; ?>
       <form method="post" action="/usuarios/<?= e((string) $person['member_id']) ?>/pin">
         <?= csrf_field() ?>
-        <button type="submit">Redefinir PIN</button>
+        <button class="quiet" type="submit">Redefinir PIN</button>
       </form>
+      </div>
     </li>
   <?php endforeach; ?>
 </ul>

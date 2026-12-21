@@ -1,4 +1,6 @@
 <?php /** @var list<array<string, mixed>> $invites @var list<array<string, mixed>> $clients @var string|null $link @var string|null $error */ ?>
+<h1>Convidar alguém</h1>
+<p class="lead">A pessoa entra como visualizadora e vê só o cliente escolhido.</p>
 <?php if ($error): ?><p class="alert"><?= e($error) ?></p><?php endif; ?>
 <?php if ($link): ?><p class="note">Convite criado. Envie este link — ele só aparece agora.<br><a href="<?= e($link) ?>"><?= e($link) ?></a></p><?php endif; ?>
 <form method="post" action="/convites" class="stack">
@@ -14,8 +16,8 @@
   </label>
   <button type="submit">Criar convite</button>
 </form>
-<h2>Convites</h2>
-<ul class="list">
+<h2>Convites enviados</h2>
+<ul class="rows">
   <?php foreach ($invites as $invite): ?>
     <li>
       <div>
@@ -29,5 +31,5 @@
       </div>
     </li>
   <?php endforeach; ?>
-  <?php if ($invites === []): ?><li class="muted">Nenhum convite ainda.</li><?php endif; ?>
+  <?php if ($invites === []): ?><li class="empty">Nenhum convite ainda.</li><?php endif; ?>
 </ul>

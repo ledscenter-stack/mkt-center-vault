@@ -3,26 +3,27 @@
 /** @var list<array<string, mixed>> $credentials @var list<array<string, mixed>> $media @var list<array<string, mixed>> $categories */
 $erro = $_GET['erro'] ?? null;
 ?>
-<p class="muted"><?= e((string) $project['subtitle']) ?></p>
-<div class="tabs">
+<h1><?= e((string) $project['title']) ?></h1>
+<p class="lead"><?= e((string) $project['subtitle']) ?></p>
+<nav class="tabs" aria-label="Seções do projeto">
   <?php foreach ($project['tabs'] as $name): ?>
-    <a class="<?= $tab === $name ? 'on' : '' ?>" href="/projetos/<?= e((string) $project['slug']) ?>?aba=<?= e($name) ?>"><?= e(\App\Projects::tabLabel($name)) ?></a>
+    <a<?= $tab === $name ? ' aria-current="page"' : '' ?> href="/projetos/<?= e((string) $project['slug']) ?>?aba=<?= e($name) ?>"><?= e(\App\Projects::tabLabel($name)) ?></a>
   <?php endforeach; ?>
-</div>
+</nav>
 <?php if (is_string($erro) && $erro !== ''): ?><p class="alert"><?= e($erro) ?></p><?php endif; ?>
 <?php foreach ($project['notes'][$tab] ?? [] as $note): ?>
-  <p class="note"><strong><?= e($note['title']) ?>.</strong> <?= e($note['text']) ?></p>
+  <p class="note"><strong><?= e($note['title']) ?></strong><?= e($note['text']) ?></p>
 <?php endforeach; ?>
 
 <?php if ($tab === 'midia'): ?>
-  <ul class="list">
+  <ul class="rows">
     <?php foreach ($media as $file): ?>
       <li>
         <a href="/midia/<?= e((string) $file['id']) ?>"><?= e((string) $file['original_name']) ?></a>
         <small><?= number_format(((int) $file['size_bytes']) / 1024, 0, ',', '.') ?> KB</small>
       </li>
     <?php endforeach; ?>
-    <?php if ($media === []): ?><li class="muted">Nenhum arquivo ainda.</li><?php endif; ?>
+    <?php if ($media === []): ?><li class="empty">Nenhum arquivo ainda.</li><?php endif; ?>
   </ul>
   <?php if ($session['role'] === 'master'): ?>
     <form method="post" action="/midia" enctype="multipart/form-data" class="stack">
@@ -34,39 +35,44 @@ $erro = $_GET['erro'] ?? null;
     </form>
   <?php endif; ?>
 <?php elseif ($tab === 'info'): ?>
-  <div class="card static">
-    <strong><?= e((string) $client['name']) ?></strong>
-    <span><?= e((string) $project['subtitle']) ?></span>
-  </div>
+  <dl class="facts">
+    <dt>Cliente</dt><dd><?= e((string) $client['name']) ?></dd>
+    <dt>O que guardamos</dt><dd><?= e((string) $project['subtitle']) ?></dd>
+  </dl>
 <?php elseif ($credentials !== [] || in_array($tab, ['redes', 'site', 'outros'], true)): ?>
-  <ul class="list">
+  <ul class="rows">
     <?php foreach ($credentials as $item): ?>
       <li class="cred" data-id="<?= e((string) $item['id']) ?>">
-        <div>
+        <?= service_icon((string) $item['service_name'], (string) $item['category_name']) ?>
+        <div class="grow">
           <strong><?= e((string) $item['service_name']) ?></strong>
-          <small><?= e((string) $item['category_name']) ?><?= $item['username'] ? ' · ' . e((string) $item['username']) : '' ?></small>
+          <small><?= e((string) ($item['username'] ?: category_label((string) $item['category_group'], (string) $item['category_name']))) ?></small>
+          <p class="secret" aria-live="polite" hidden></p>
         </div>
-        <div class="row">
-          <?php if ($item['access_url']): ?><a href="<?= e((string) $item['access_url']) ?>" target="_blank" rel="noreferrer">Abrir</a><?php endif; ?>
-          <button type="button" data-reveal>Ver senha</button>
-          <button type="button" data-copy hidden>Copiar</button>
+        <div class="actions">
+          <?php if ($item['access_url']): ?><a class="quiet" href="<?= e((string) $item['access_url']) ?>" target="_blank" rel="noreferrer">Abrir</a><?php endif; ?>
+          <button class="quiet" type="button" data-copy hidden>Copiar</button>
+          <?php if ($item['has_secret']): ?><button class="soft" type="button" data-reveal>Ver senha</button><?php endif; ?>
         </div>
-        <p class="secret" hidden></p>
       </li>
     <?php endforeach; ?>
-    <?php if ($credentials === []): ?><li class="muted">Nenhum acesso nesta aba.</li><?php endif; ?>
+    <?php if ($credentials === []): ?><li class="empty">Nenhum acesso nesta aba.</li><?php endif; ?>
   </ul>
   <?php if ($session['role'] === 'master'): ?>
+    <details class="adder">
+    <summary>Novo acesso</summary>
     <form method="post" action="/credenciais" class="stack">
       <?= csrf_field() ?>
       <input type="hidden" name="client_id" value="<?= e((string) $client['id']) ?>">
       <input type="hidden" name="slug" value="<?= e((string) $project['slug']) ?>">
-      <h2>Novo acesso</h2>
       <label>Serviço <input name="service_name" required maxlength="160"></label>
       <label>Categoria
         <select name="category_id" required>
-          <?php foreach ($categories as $category): ?>
-            <option value="<?= e((string) $category['id']) ?>"><?= e((string) $category['group']) ?> — <?= e((string) $category['name']) ?></option>
+          <?php $byGroup = []; foreach ($categories as $category) $byGroup[$category['group']][] = $category; ?>
+          <?php foreach ($byGroup as $group => $items): ?>
+            <optgroup label="<?= e(group_label((string) $group)) ?>">
+              <?php foreach ($items as $category): ?><option value="<?= e((string) $category['id']) ?>"><?= e(category_label((string) $group, (string) $category['name'])) ?></option><?php endforeach; ?>
+            </optgroup>
           <?php endforeach; ?>
         </select>
       </label>
@@ -77,5 +83,7 @@ $erro = $_GET['erro'] ?? null;
       <label>Observações <textarea name="notes"></textarea></label>
       <button type="submit">Guardar acesso</button>
     </form>
+    </details>
   <?php endif; ?>
 <?php endif; ?>
+<p class="hint">Não troque senhas sem avisar o gestor de redes, Edigar.</p>
