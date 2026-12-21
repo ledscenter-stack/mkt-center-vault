@@ -45,3 +45,10 @@ function test_only_radio_project_with_email_tab(): void
     assert_same(['radio'], array_column(\App\Projects::all(), 'slug'));
     assert_same('E-mails', \App\Projects::tabLabel('outros'));
 }
+
+function test_media_tab_files_exist(): void
+{
+    $files = \App\Projects::bySlug('radio')['files'];
+    assert_same(3, count($files));
+    foreach ($files as $file) assert_same(true, is_file(dirname(__DIR__) . $file['path']));
+}

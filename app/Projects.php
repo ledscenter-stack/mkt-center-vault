@@ -72,6 +72,12 @@ final class Projects
                 'softForeground' => '#123C9C', 'sidebar' => '#0B2A6F', 'sidebarAccent' => '#163A8A',
                 'sidebarBorder' => '#1A3F8F', 'sidebarMuted' => '#9DB4E6', 'highlight' => '#FFC928',
             ],
+            // Arquivos prontos da aba Mídia. Ficam em /assets: quem tem o endereço abre sem PIN.
+            'files' => [
+                ['name' => 'Mídia kit da rádio', 'detail' => 'PDF com 23 páginas', 'path' => '/assets/midia/radio/midia-kit-radio-conexao-catolica.pdf'],
+                ['name' => 'Logos da rádio', 'detail' => 'Pacote ZIP, fundo transparente', 'path' => '/assets/midia/radio/logos-radio-conexao-catolica.zip'],
+                ['name' => 'Mascotes da rádio', 'detail' => 'Pacote ZIP, fundo transparente', 'path' => '/assets/midia/radio/mascotes-radio-conexao-catolica.zip'],
+            ],
             'notes' => [
                 'redes' => [
                     ['service' => 'Facebook', 'text' => 'Cada gestor entra pelo próprio Facebook. Para ter acesso, peça o convite da página ao Edigar ou ao Aurélio.'],

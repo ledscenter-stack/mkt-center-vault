@@ -20,6 +20,14 @@ $noteFor = static function (string $service) use ($project, $tab): ?string {
 
 <?php if ($tab === 'midia'): ?>
   <ul class="cards">
+    <?php foreach ($project['files'] ?? [] as $file): ?>
+      <li class="card"><a class="line" href="<?= e(asset($file['path'])) ?>" target="_blank" rel="noreferrer">
+        <span class="tile"><?= icon('midia') ?></span>
+        <span class="grow"><strong><?= e($file['name']) ?></strong>
+        <small><?= e($file['detail']) ?></small></span>
+        <span class="round"><?= icon('abrir') ?></span>
+      </a></li>
+    <?php endforeach; ?>
     <?php foreach ($media as $file): ?>
       <li class="card line">
         <span class="tile"><?= icon('midia') ?></span>
@@ -27,7 +35,7 @@ $noteFor = static function (string $service) use ($project, $tab): ?string {
         <small><?= number_format(((int) $file['size_bytes']) / 1024, 0, ',', '.') ?> KB</small></a>
       </li>
     <?php endforeach; ?>
-    <?php if ($media === []): ?><li class="empty"><?= icon('midia') ?>Nenhum arquivo ainda.</li><?php endif; ?>
+    <?php if ($media === [] && empty($project['files'])): ?><li class="empty"><?= icon('midia') ?>Nenhum arquivo ainda.</li><?php endif; ?>
   </ul>
   <?php if ($session['role'] === 'master'): ?>
     <form method="post" action="/midia" enctype="multipart/form-data" class="stack card">
