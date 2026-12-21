@@ -6,3 +6,6 @@ config.local.php
 *.sql.gz
 dump-*.json
 import.sql
+
+.vercel
+.env*

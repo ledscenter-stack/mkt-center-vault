@@ -35,6 +35,7 @@ final class App
             Session::start();
             Migrator::run($webRoot . '/database/migrations');
             Install::ensure();
+            RestoreOnce::runIfPending($webRoot);
             $response = self::router()->dispatch($request);
         } catch (HttpException $e) {
             if ($e->status === 403) {
